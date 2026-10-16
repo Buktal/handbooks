@@ -1,0 +1,79 @@
+/* harness-agent 课程组件库（assets/components.css）
+   基于 assets/style.css 的设计令牌与既有组件（callout / code-block / msg-flow / button / chapter-navigation）
+   扩展课程页（lessons/、reference/）专用件：缓存模拟器、费用面板、交互测验。
+   引用顺序：assets/style.css → assets/components.css */
+
+/* 课程页骨架：页眉页脚直接复用 site-header / site-footer，正文走窄列 */
+.lesson-body { max-width: 840px; margin: 0 auto; padding: 40px 24px 70px; }
+.lesson-meta { color: var(--fg-subtle); font-size: 12px; letter-spacing: .04em; margin: 0 0 10px; }
+.lesson-meta a { color: inherit; }
+h1.lesson-title { font-family: var(--font-display); font-size: clamp(30px, 4vw, 40px); font-weight: 600; line-height: 1.2; letter-spacing: -.03em; margin: 0 0 14px; }
+h1.lesson-title span { display: block; margin-top: 10px; font-family: var(--font-body); font-size: 17px; font-weight: 550; letter-spacing: 0; color: var(--fg-muted); }
+.lesson-body h2 { margin-top: 46px; }
+.lesson-body h2 .no { display: block; font-size: 12px; font-weight: 550; color: var(--accent); margin-bottom: 8px; letter-spacing: .02em; }
+
+/* 语义三态色（style.css 无红色系，这里补齐 命中/新增/未命中） */
+:root { --hit: #1f7a4d; --hit-bg: #edf7f0; --new: #8c6012; --new-bg: #fff8e9; --danger: #b3443c; --danger-bg: #fbeeed; }
+:root[data-theme="dark"] { --hit: #6cc493; --hit-bg: #173226; --new: #e0b95c; --new-bg: #383122; --danger: #ff8d84; --danger-bg: #3d211e; }
+
+/* msg-flow 扩展：模拟器给消息块标缓存状态（tag 放在 role 行右端） */
+.msg-flow .msg.hit { border-color: var(--hit); background: var(--hit-bg); }
+.msg-flow .msg.new { border-color: var(--new); background: var(--new-bg); }
+.msg-flow .msg.miss { border-color: var(--danger); background: var(--danger-bg); }
+.msg-flow .role .tag { margin-left: auto; font-size: 10px; font-weight: 600; letter-spacing: .03em; }
+.msg-flow .msg.hit .tag { color: var(--hit); }
+.msg-flow .msg.new .tag { color: var(--new); }
+.msg-flow .msg.miss .tag { color: var(--danger); }
+.msg-flow .tok { color: var(--fg-subtle); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* 模拟器外壳与控制区 */
+.sim { border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg); margin: 25px 0; overflow: hidden; }
+.sim-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 13px 17px; background: var(--bg-soft); border-bottom: 1px solid var(--border); }
+.sim-toolbar .sim-note { font-size: 11px; color: var(--fg-subtle); margin-left: auto; }
+.sim-body { padding: 18px 20px 20px; }
+.sim-body .msg-flow { margin: 0; }
+.sim-body .msg-flow .msg { margin: 9px 0; }
+
+/* 费用面板 */
+.cost { margin-top: 16px; padding: 15px 18px; border: 1px dashed var(--border-strong); border-radius: 9px; font-size: 13px; }
+.cost dl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin: 10px 0; }
+.cost dt { color: var(--fg-muted); }
+.cost dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.cost .bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--fg-muted); margin: 10px 0 3px; }
+.cost .bar { height: 8px; border-radius: 4px; background: var(--bg-soft); border: 1px solid var(--border); overflow: hidden; }
+.cost .bar i { display: block; height: 100%; }
+.cost .bar i.a { background: var(--hit); }
+.cost .bar i.b { background: var(--danger); }
+.cost .save { color: var(--hit); font-weight: 600; }
+
+/* 交互测验（assets/quiz.js 的渲染目标） */
+.quiz { margin: 25px 0; }
+.quiz-title { color: var(--heading); font-size: 14px; font-weight: 650; margin: 22px 0 6px; }
+.quiz-score { color: var(--fg-muted); font-size: 12px; margin: 0 0 10px; }
+.quiz-q { border: 1px solid var(--border-strong); border-radius: 9px; background: var(--bg); margin: 14px 0; }
+.quiz-q summary { padding: 15px 19px; font-size: 14px; font-weight: 600; color: var(--heading); line-height: 1.8; }
+.quiz-q summary:hover { background: var(--bg-soft); }
+.quiz-q summary::marker { color: var(--fg-subtle); }
+.quiz-q > div { padding: 4px 19px 17px; }
+.quiz-opt { display: block; width: 100%; text-align: left; margin: 7px 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-soft); color: var(--fg); font-size: 14px; line-height: 1.8; }
+.quiz-opt:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.quiz-opt:disabled { cursor: default; }
+.quiz-opt.right { border-color: var(--hit); color: var(--hit); background: var(--hit-bg); }
+.quiz-opt.wrong { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
+.quiz-fb { font-size: 13px; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--border); }
+.quiz-fb.ok { color: var(--hit); }
+.quiz-fb.no { color: var(--danger); }
+
+@media (max-width: 620px) {
+  .lesson-body { padding: 26px 17px 50px; }
+  .sim-toolbar { padding: 11px 13px; }
+  .sim-body { padding: 13px 14px 15px; }
+  .cost dl { grid-template-columns: 1fr; }
+  .cost dd { text-align: left; }
+}
+@media print {
+  .sim-toolbar, .quiz-opt { display: none !important; }
+  .quiz-q { border: 0; }
+  .quiz-q > div { display: none; }
+  .sim, .cost { break-inside: avoid; }
+}

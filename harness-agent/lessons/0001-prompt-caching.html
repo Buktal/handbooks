@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="课程 0001：提示缓存三问三答——前缀指整个请求、锚点与结构的关系、注入代替重发。配前缀稳定性模拟器。">
+<title>0001 · 提示缓存：前缀稳定，费用减半</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="site-brand" href="../index.html" aria-label="返回 Harness Agent 手册">
+      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M11 10v16m14-16v16M11 18h14" fill="none" stroke="white" stroke-width="2.5"/><circle cx="18" cy="18" r="3" fill="white"/></svg>
+      <span>Harness Agent</span>
+    </a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <a class="crumb" href="../index.html#ch5">手册第 5 章</a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <span class="crumb">课程 0001 · 提示缓存</span>
+    <span class="spacer"></span>
+    <button class="icon-button" id="theme-toggle" type="button"></button>
+  </div>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main class="lesson-body" id="main-content">
+<p class="lesson-meta">课程 0001 · 对应 <a href="../index.html#ch5">手册 5.4 提示缓存</a> · 约需 15 分钟 · 2026-10-16</p>
+<h1 class="lesson-title">提示缓存：前缀稳定，费用减半<span>回答你对 5.4 的三个疑问</span></h1>
+<p class="lead">本课只做一件事：把「缓存到底认什么」钉死。学完的检验标准——看到 harness 的任何一处改动（改系统提示、插一条消息、换工具表），你能立刻判断它会不会打碎缓存。</p>
+
+<div class="callout tip">
+  <div class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3.5v.01"/></svg>三个问题，三个答案</div>
+  <ul>
+    <li><a href="#q1">问题 1</a>：「每轮只在历史尾部追加消息，前面全部可命中」——「前面」指整个上下文，还是单条消息的尾部？</li>
+    <li><a href="#q2">问题 2</a>：「锚点设对位置」和「没有缓存 API 也能吃到缓存」，哪个更好、更通用？</li>
+    <li><a href="#q3">问题 3</a>：「用注入代替重发」到底是什么意思？</li>
+  </ul>
+</div>
+
+<h2 id="fact"><span class="no">一</span>先补一块地基：API 是无状态的</h2>
+<p>你没看懂 5.4 那段话，缺的前提是这一条：<strong>LLM API 不记得上一轮说了什么</strong>。「上下文」不是存在服务器上的聊天记录，而是<strong>每次请求都要完整重发一遍的包裹</strong>：系统提示 + 工具定义 + 从第一句到现在的全部消息。第 5 轮发出的包裹里，装着前 4 轮的全部内容。</p>
+<p>计费上，这些重复内容每轮都按输入价全额付钱——这就是缓存的动机：服务商发现相邻请求的前缀高度雷同，把已经算过的部分（KV 缓存，见手册术语表）留在身边，<strong>命中部分按折扣计费、延迟更低</strong>。你在为「同一个包裹反复重算」打折。</p>
+
+<h2 id="q1"><span class="no">二</span>问题 1：「前面」指整个请求，不是单条消息内部</h2>
+<div class="callout">
+  <div class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>答案</div>
+  <p>「前面全部可命中」的<strong>「前面」= 整个请求（完整包裹）中，除本轮新增尾部之外的全部内容</strong>——从系统提示的第一个 token，到上一轮最后一条消息为止。「尾部追加」指<strong>消息数组末尾追加新消息</strong>，不是改写任何一条旧消息，更不是单条消息内部的文字。</p>
+</div>
+<p>机制只有一条：<strong>缓存按「最长公共前缀」匹配</strong>。把请求序列化成一维 token 流，从第 1 个 token 开始与最近一次请求逐个比对，直到第一个不同的 token 为止——到这里为止是命中，之后全部按未命中计费。Anthropic 文档的口径是「exact matching required：命中要求两段内容 100% 一致」。下图就是一轮健康推进的 Agent Loop：</p>
+<figure>
+  <div class="msg-flow">
+    <div class="msg hit"><div class="role">system<span class="tag">命中</span></div>固定身份与守则 · 800 tok</div>
+    <div class="msg hit"><div class="role">tools<span class="tag">命中</span></div>工具定义表 · 1200 tok</div>
+    <div class="msg hit"><div class="role">user / assistant / tool ×N<span class="tag">命中</span></div>第 1～N 轮的全部历史消息 · 逐字节与上次相同</div>
+    <div class="msg new"><div class="role">assistant<span class="tag">新增 · 唯一付费区</span></div>模型回复 · 180 tok</div>
+    <div class="msg new"><div class="role">tool<span class="tag">新增</span></div>工具结果 · 150 tok</div>
+    <div class="msg new"><div class="role">user<span class="tag">新增</span></div>下一轮用户消息 · 50 tok</div>
+  </div>
+  <figcaption>第 N+1 轮请求 = 第 N 轮请求的逐字节复刻（绿，命中）＋ 尾部新增（黄，全额计费）。只要历史「只增不改」，命中比例随对话变长越来越高——这是 Agent Loop 的天然红利。</figcaption>
+</figure>
+<p>反过来，「易变内容放尾部」的全部含义也就清楚了：日期、git 状态这类<strong>每回合都变的信息，只要出现在包裹靠前的位置，每轮都会在很早的地方产生第一个分歧 token，其后全部报废</strong>——包括那条根本没变的工具表和全部历史。</p>
+
+<h2 id="sim"><span class="no">三</span>动手：前缀稳定性实验器</h2>
+<p>两种形态，同一串对话。A 保持系统提示不可变；B 把「日期 + git 状态」拼进系统提示、每轮更新（反面教材）。点「推进一轮」，看命中与费用如何分化：</p>
+
+<div class="sim" id="prefix-sim">
+  <div class="sim-toolbar">
+    <button class="button button-primary" id="sim-next" type="button">推进一轮</button>
+    <button class="button button-quiet" type="button" id="sim-a" aria-pressed="true">A · 稳定前缀</button>
+    <button class="button button-quiet" type="button" id="sim-b" aria-pressed="false">B · 易变头部</button>
+    <button class="button button-quiet" id="sim-reset" type="button">重置</button>
+    <span class="sim-note">按块近似演示 · 命中 0.1×</span>
+  </div>
+  <div class="sim-body">
+    <div class="msg-flow" id="sim-flow"></div>
+    <div class="cost" id="sim-cost"></div>
+  </div>
+</div>
+<p>三个观察任务：① A 连推 3 轮，看命中占比如何随对话变长上升；② 切到 B，看系统提示一变红，<strong>整条链路连带报废</strong>；③ 对比累计费用——这就是「易变内容放头部」的真实账单。计价口径：命中按 0.1×（Anthropic 标准读取价；DeepSeek 现价约 0.02×、OpenAI 新模型约 0.1×～0.5×），未计 Anthropic 显式写入费——本演示对应 DeepSeek / OpenAI 式自动缓存。</p>
+
+<h2 id="q2"><span class="no">四</span>问题 2：锚点与结构，是地基与装修，不是二选一</h2>
+<div class="callout">
+  <div class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>答案</div>
+  <p><strong>结构稳定是因，命中是果——这是普适的根本，也是锚点生效的前提。</strong>锚点 API（Anthropic 式 <code>cache_control</code>）是在结构之上声明「请把到这里为止的内容存下来」的显式手段，只存在于部分服务商。前缀一变，锚点设得再准也全盘 MISS；所以顺序永远是：先守结构，再谈锚点。</p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>服务商</th><th>怎么开</th><th>价格（2026-10 官方文档）</th><th>备注</th></tr></thead>
+  <tbody>
+    <tr><td>Anthropic</td><td>显式断点 <code>cache_control</code>（最多 4 个）＋ 请求级自动模式</td><td>写 1.25×（5 分钟 TTL）/ 2×（1 小时）；读 0.1×，新模型低至 0.025×</td><td>断点放在「跨请求相同的最后一块」；匹配要求逐字节一致</td></tr>
+    <tr><td>DeepSeek</td><td>全自动，无需任何参数</td><td>deepseek-flash：命中 $0.006 / 未命中 $0.30 每百万 token（约 2%）</td><td><code>usage</code> 分列 <code>prompt_cache_hit_tokens</code> / <code>prompt_cache_miss_tokens</code></td></tr>
+    <tr><td>OpenAI</td><td>全自动，无需任何参数</td><td>原 5 折；新模型折价最高至约 9 折</td><td>1024 token 起缓存，128 token 步进</td></tr>
+  </tbody>
+</table></div>
+<p>看懂这张表，两个仓库的选择就自洽了：<strong>DSH 零缓存 API 调用</strong>，因为 DeepSeek 全自动缓存，根本不存在「锚点」可设——它唯一能做的就是把结构守住（这正是问题 3 的内容）。<strong>ZCode 则是「结构 + 锚点」两手抓</strong>，它的锚点设置代码是教科书级的：</p>
+<pre><code><span class="syntax-comment">// ZCode · runtime/helpers/provider-request-messages.ts:296-312（在消息投影全部完成后才执行）</span>
+clearNonSystemMessageCacheControl(messages);   <span class="syntax-comment">// ① 先清光非 system 消息上的全部旧锚点</span>
+const cacheControlIndex = <span class="syntax-comment">/* 最终消息数组的最后一条非 system 消息 */</span> latestIndex;
+messages[cacheControlIndex] = { ...message,
+  cacheControl: { type: <span class="syntax-string">"ephemeral"</span> } };   <span class="syntax-comment">// ② 全包裹唯一断点 = 末尾，覆盖最长前缀</span></code></pre>
+<p>为什么必须「投影之后」才设锚？投影（把内部消息转成发往模型 API 的最终形态）会<strong>合并相邻 user 消息、重排附件、剥离运行时元数据</strong>——如果在投影前设锚，锚点会被合并冲掉、或落在数组中部；断点最多 4 个，浪费一个在非边界位置，就少缓存一截前缀。这就是手册说的「防止合成消息抢占锚点位置」。压缩场景还有个细节：锚点要前移到 compact prompt 之前的真实上下文（源码 301 行注释原文：「marker 应前移到 compact prompt 前的真实上下文」）。</p>
+<blockquote><p>Anthropic 文档对断点位置的原话：<em>“Place cache_control on the last block whose prefix is identical across the requests you want to share a cache.”</em>（把断点放在「你希望共享缓存的那些请求中，前缀完全相同的最后一块」上。）</p></blockquote>
+<p>所以「哪个更通用」的完整答案是：<strong>结构设计在任何服务商上都成立，且是锚点生效的前提——它是地基；锚点是 Anthropic 方言上的装修</strong>。行业本身也在收敛：Anthropic 现在也提供请求级自动缓存。两手都做（如 ZCode）是在 Anthropic 上的最优解；只做结构（如 DSH）是跨服务商的通用解。</p>
+
+<h2 id="q3"><span class="no">五</span>问题 3：「注入代替重发」= 状态进尾部合成消息，不进系统提示</h2>
+<div class="callout">
+  <div class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>答案</div>
+  <p>系统提示保持<strong>出厂不可变</strong>；todo 提醒、模式变更这类运行时状态需要告知模型时，<strong>不打进 system prompt，而是在对话尾部追加一条合成 user 消息</strong>，正文包在 <code>&lt;system-reminder&gt;</code> 标签里。「按需注入」= 状态变了才插一条；「代替重发」的反面 = 每次请求都把当前状态重新拼进头部的系统提示。</p>
+</div>
+<p>为什么这等价于缓存优化：system prompt 在包裹<strong>第 0 块</strong>，它每轮重写 → 第一个分歧 token 出现得极早 → 整个包裹报废。改为尾部注入后，前缀原封不动——这就是 5.4「易变内容放尾部」的落地机制。ZCode 的实现只有一行核心：</p>
+<pre><code><span class="syntax-comment">// ZCode · system-reminder/source.ts:208-229</span>
+<span class="syntax-keyword">return</span> [<span class="syntax-string">"&lt;system-reminder&gt;"</span>, content, <span class="syntax-string">"&lt;/system-reminder&gt;"</span>].join(<span class="syntax-string">"\n"</span>);</code></pre>
+<p>标签本身有两个作用：其一，<strong>告诉模型「这是运行时注入的系统信息，不是人类发言」</strong>，模型不会把它当用户原话转述或盲从；其二，<strong>压缩时被识别保留</strong>——ZCode 的 compact 流程把以 <code>&lt;system-reminder&gt;</code> 开头的 user 消息当作上下文前缀处理（compact/manual.ts:144）。你眼前就有一个活例子：本次学习会话（Claude Code）的上下文里，git 状态、项目说明都是包在 <code>&lt;system-reminder&gt;</code> 里注入的——同一个机制。</p>
+<p>DSH 有两个同族设计，把「结构换缓存」用到了极致：</p>
+<pre><code><span class="syntax-comment">// Deepseek-Harness · compaction-basic/src/summarizer.ts:145-151</span>
+<span class="syntax-keyword">const</span> messages = [
+  ...input.messages,   <span class="syntax-comment">// 原样重放：system + 工具表 + 全部历史，一个字不动</span>
+  { role: <span class="syntax-string">'user'</span>, content: [{ type: <span class="syntax-string">'text'</span>, text: COMPACTION_INSTRUCTION }] },  <span class="syntax-comment">// 压缩指令 = 唯一新增尾部</span>
+];</code></pre>
+<blockquote><p>源码注释原文（译文）：<em>「把对话自身的 system prompt、工具表和消息前缀原样放在指令前面，使这次辅助调用成为上一次正式请求的真前缀——服务商的 KV 缓存被复用，而非失效。」</em>（summarizer.ts:25-31）</p></blockquote>
+<p>其一，压缩摘要不另起炉灶，而是作为<strong>对话尾部的 user 消息</strong>发出——连压缩这次辅助调用本身都在吃前缀缓存。其二，<code>systemPromptUpdate: 'in-history'</code>：系统提示需要变更时，不替换开头那条，而是<strong>把新提示作为消息追加在历史内它自己的位置上</strong>——开头永远不动，前缀永远成立。</p>
+
+<h2 id="test"><span class="no">六</span>自测</h2>
+<div class="quiz" data-quiz="quiz1"></div>
+<script type="application/json" id="quiz1">
+{
+  "title": "课程 0001 · 检索练习",
+  "questions": [
+    {
+      "q": "「前面全部可命中」中的「前面」指什么？",
+      "options": ["整个请求的公共前缀", "单条消息内的前半段", "系统提示的历史版本", "上一次回复的末尾段"],
+      "answer": 0,
+      "explain": "缓存按整个请求从第一个 token 起做最长公共前缀匹配；「尾部追加」指消息数组末尾追加新消息，不是消息内部改写。"
+    },
+    {
+      "q": "下面哪个改动对缓存伤害最大？",
+      "options": ["在尾部追加工具结果", "改动靠前旧消息一字", "在尾部注入系统提醒", "在末尾续写新的对话"],
+      "answer": 1,
+      "explain": "命中在第一个分歧 token 处截断：改动越靠前，其后全部报废；尾部追加则前面全部保住。"
+    },
+    {
+      "q": "结构稳定与缓存锚点的关系是？",
+      "options": ["锚点能修复破碎前缀", "两者解决同一个问题", "结构稳定是命中前提", "没有锚点就无法缓存"],
+      "answer": 2,
+      "explain": "一切缓存机制都只认「前缀逐 token 相同」；DeepSeek / OpenAI 全自动缓存根本没有锚点 API——结构是唯一杠杆，也是锚点生效的前提。"
+    },
+    {
+      "q": "运行时状态告知模型的正确姿势是？",
+      "options": ["每轮重写系统提示词", "尾部注入合成的消息", "头部插入新的系统块", "删旧消息再补新消息"],
+      "answer": 1,
+      "explain": "system prompt 在包裹第 0 块，每轮重写即全盘报废前缀；ZCode 用 wrapSystemReminderForSource 把状态包成 system-reminder 合成 user 消息尾部注入。"
+    }
+  ]
+}
+</script>
+
+<h2 id="more"><span class="no">七</span>延伸阅读与提问</h2>
+<p><strong>主推荐</strong>（本课事实的主要出处，机制讲得最透）：<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic · Prompt Caching</a>——断点语义、计价表、无效化层级（tools 变 → 全部失效）都在这一页。</p>
+<ul>
+  <li><a href="https://api-docs.deepseek.com/guides/kv_cache">DeepSeek · Context Caching on Disk</a>：全自动缓存与「完整命中前缀单元」的匹配规则</li>
+  <li><a href="https://developers.openai.com/api/docs/guides/prompt-caching">OpenAI · Prompt Caching</a>：1024 token 起存、128 token 步进</li>
+  <li>手册 <a href="../index.html#ch5">第 5 章 5.4</a>（本课母题）与 <a href="../reference/prompt-caching.html">提示缓存速查表</a>（本课的压缩版，适合打印）</li>
+</ul>
+<div class="callout tip">
+  <div class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M6 6l1.5 1.5m9 9L18 18M6 18l1.5-1.5m9-9L18 6"/><circle cx="12" cy="12" r="4"/></svg>随时提问</div>
+  <p>任何一步卡住——「KV 缓存存的到底是什么」「断点为什么最多 4 个」「写入费为什么比原价还贵（1.25×）」——直接回到 agent 会话提问。agent 是你的私人教师，追问不收费。</p>
+</div>
+
+<nav class="chapter-navigation">
+  <a href="../index.html#ch5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><div><span>上一页</span><strong>手册第 5 章 · 上下文工程</strong></div></a>
+  <a class="next-chapter" href="../reference/prompt-caching.html"><div><span>下一页</span><strong>提示缓存速查表（打印版）</strong></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+</nav>
+</main>
+
+<footer class="site-footer">
+  <div class="page-width">
+    <div><strong>Harness Agent · 课程</strong><span>0001 提示缓存 —— 结构稳定是因，命中是果。</span></div>
+    <p>卡住随时回 agent 会话提问。<a href="../index.html">返回手册 ↑</a></p>
+  </div>
+</footer>
+
+<script src="../assets/quiz.js"></script>
+<script>
+/* 前缀稳定性实验器（课程 0001 专用，模拟两 种请求形态的费用分化） */
+(function () {
+  'use strict';
+  var SEQ = 0;
+  function blk(role, label, tok) { SEQ += 1; return { id: SEQ, ver: 0, role: role, label: label, tok: tok }; }
+  var ADD = [['assistant', '模型回复', 180], ['tool', '工具结果', 150], ['user', '用户消息', 50]];
+  var HIT = 0.1; /* 命中计价演示倍率 */
+
+  var state;
+  function fresh() {
+    var req = [blk('system', 'system · 固定身份与守则', 800), blk('tools', 'tools · 工具定义表', 1200), blk('user', 'user · 任务指令', 60)];
+    var spend = req.reduce(function (s, b) { return s + b.tok; }, 0); /* 首次请求全额 */
+    return { reqs: [req], spend: spend };
+  }
+  function init() { state = { view: 'stable', data: { stable: fresh(), volatile: fresh() } }; }
+  function total(req) { return req.reduce(function (s, b) { return s + b.tok; }, 0); }
+
+  function advance() {
+    Object.keys(state.data).forEach(function (k) {
+      var sim = state.data[k];
+      var prev = sim.reqs[sim.reqs.length - 1];
+      var next = prev.map(function (b) { return { id: b.id, ver: b.ver, role: b.role, label: b.label, tok: b.tok }; });
+      if (k === 'volatile') { /* B 形态：系统提示内嵌易变内容，每轮重写 */
+        var s = next[0]; s.ver += 1; s.label = 'system · 含日期+git状态（第 ' + (s.ver + 1) + ' 版）';
+      }
+      ADD.forEach(function (a) { next.push(blk(a[0], a[0] + ' · ' + a[1], a[2])); });
+      var hit = 0, i = 0; /* 与上一请求的最长公共前缀（按块近似） */
+      while (i < prev.length && prev[i].id === next[i].id && prev[i].ver === next[i].ver) { hit += next[i].tok; i++; }
+      sim.spend += hit * HIT + (total(next) - hit);
+      sim.lastHit = hit; sim.lastMiss = total(next) - hit;
+      sim.reqs.push(next);
+    });
+    render();
+  }
+
+  function render() {
+    var flow = document.getElementById('sim-flow');
+    var cost = document.getElementById('sim-cost');
+    flow.innerHTML = '';
+    var sim = state.data[state.view];
+    var reqs = sim.reqs, cur = reqs[reqs.length - 1], prev = reqs.length > 1 ? reqs[reqs.length - 2] : null;
+    var prevIds = prev ? {} : null;
+    if (prev) prev.forEach(function (b) { prevIds[b.id] = true; });
+    var prefixLen = 0; /* 与上一请求的最长公共前缀（按块），与计费口径一致 */
+    if (prev) while (prefixLen < prev.length && prefixLen < cur.length &&
+        prev[prefixLen].id === cur[prefixLen].id && prev[prefixLen].ver === cur[prefixLen].ver) prefixLen++;
+
+    cur.forEach(function (b, i) {
+      var cls, tag;
+      if (!prev) { cls = 'new'; tag = '首次 · 全额'; }
+      else if (i < prefixLen) { cls = 'hit'; tag = '命中 ×' + HIT; }
+      else if (!prevIds[b.id]) { cls = 'new'; tag = '新增 · 全额'; }
+      else if (i === prefixLen) { cls = 'miss'; tag = '变更 · 断链'; }
+      else { cls = 'miss'; tag = '未命中 · 被截断'; }
+      var msg = document.createElement('div');
+      msg.className = 'msg ' + cls;
+      msg.innerHTML = '<div class="role">' + b.label.split(' · ')[0] +
+        '<span class="tok">' + b.tok + ' tok</span><span class="tag">' + tag + '</span></div>' +
+        b.label.split(' · ').slice(1).join(' · ') || b.label;
+      flow.appendChild(msg);
+    });
+
+    var turn = reqs.length - 1;
+    var st = state.data.stable, vo = state.data.volatile;
+    var maxSpend = Math.max(st.spend, vo.spend, 1);
+    var simShown = sim, hitT = simShown.lastHit || 0, missT = simShown.lastMiss != null ? simShown.lastMiss : total(cur);
+    if (turn === 0) { hitT = 0; missT = total(cur); }
+    var save = vo.spend > 0 ? Math.round((1 - st.spend / vo.spend) * 100) : 0;
+    cost.innerHTML =
+      '<strong>第 ' + turn + ' 轮 · ' + (state.view === 'stable' ? 'A 稳定前缀' : 'B 易变头部') + '</strong>' +
+      '<dl><dt>命中 ' + hitT + ' tok × ' + HIT + '</dt><dd>' + (hitT * HIT).toFixed(0) + '</dd>' +
+      '<dt>未命中 ' + missT + ' tok × 1.0</dt><dd>' + missT.toFixed(0) + '</dd>' +
+      '<dt>本轮合计（相对单位）</dt><dd>' + (hitT * HIT + missT).toFixed(0) + '</dd></dl>' +
+      '<div class="bar-label"><span>A 稳定前缀 · 累计 ' + st.spend.toFixed(0) + '</span><span>省 ' + save + '%</span></div>' +
+      '<div class="bar"><i class="a" style="width:' + (st.spend / maxSpend * 100) + '%"></i></div>' +
+      '<div class="bar-label"><span>B 易变头部 · 累计 ' + vo.spend.toFixed(0) + '</span></div>' +
+      '<div class="bar"><i class="b" style="width:' + (vo.spend / maxSpend * 100) + '%"></i></div>';
+  }
+
+  document.getElementById('sim-next').addEventListener('click', advance);
+  document.getElementById('sim-reset').addEventListener('click', function () { init(); syncButtons(); render(); });
+  [['sim-a', 'stable'], ['sim-b', 'volatile']].forEach(function (p) {
+    document.getElementById(p[0]).addEventListener('click', function () {
+      state.view = p[1]; syncButtons(); render();
+    });
+  });
+  function syncButtons() {
+    document.getElementById('sim-a').setAttribute('aria-pressed', String(state.view === 'stable'));
+    document.getElementById('sim-b').setAttribute('aria-pressed', String(state.view === 'volatile'));
+  }
+  init(); render();
+})();
+</script>
+</body>
+</html>

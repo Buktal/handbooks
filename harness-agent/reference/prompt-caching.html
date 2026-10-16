@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="提示缓存速查表：机制三条、判断流程、服务商对照、工程守则与术语。可打印。">
+<title>速查 · 提示缓存</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="site-brand" href="../index.html" aria-label="返回 Harness Agent 手册">
+      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M11 10v16m14-16v16M11 18h14" fill="none" stroke="white" stroke-width="2.5"/><circle cx="18" cy="18" r="3" fill="white"/></svg>
+      <span>Harness Agent</span>
+    </a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <a class="crumb" href="../lessons/0001-prompt-caching.html">课程 0001</a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <span class="crumb">提示缓存速查表</span>
+    <span class="spacer"></span>
+    <button class="icon-button" id="theme-toggle" type="button"></button>
+  </div>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main class="lesson-body" id="main-content">
+<p class="lesson-meta">参考页 · 打印友好 · 来自 <a href="../lessons/0001-prompt-caching.html">课程 0001</a> · 2026-10-16</p>
+<h1 class="lesson-title">提示缓存速查表<span>前缀稳定是因，命中是果</span></h1>
+
+<h2><span class="no">一</span>机制三条</h2>
+<ol>
+  <li><strong>API 无状态</strong>：每轮请求完整重发「系统提示 + 工具表 + 全部历史」这个包裹。</li>
+  <li><strong>最长公共前缀</strong>：缓存从请求第 1 个 token 起与最近请求比对，到第一个分歧 token 截断——之前命中（约 0.1× 计费、更快），之后全额。</li>
+  <li><strong>只增不改</strong>：Agent Loop 每轮在消息数组<strong>末尾追加</strong>，前面全部自动命中——这是天然红利；任何对靠前内容的改写都会从该点起报废其后一切。</li>
+</ol>
+
+<h2><span class="no">二</span>判断流程：这个改动会打碎缓存吗？</h2>
+<ol>
+  <li>改动落在包裹的第几块？<strong>越靠前伤害越大</strong>（tools 变 → 全部失效；system 变 → system+messages 失效）。</li>
+  <li>是「末尾追加」还是「改写既有内容」？追加 → 前缀无损；改写 → 从该块起截断。</li>
+  <li>易变内容（日期、git 状态、todo、模式）放哪？→ <strong>一律尾部</strong>：合成 user 消息 + <code>&lt;system-reminder&gt;</code> 包装，绝不进 system prompt。</li>
+  <li>系统提示必须变更？→ DSH 方案：<code>systemPromptUpdate: 'in-history'</code>，新提示作为消息追加在历史内自己的位置，开头永不动。</li>
+</ol>
+
+<h2><span class="no">三</span>服务商对照（2026-10 官方文档）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>服务商</th><th>开启方式</th><th>命中价</th><th>要点</th></tr></thead>
+  <tbody>
+    <tr><td>Anthropic</td><td>显式 <code>cache_control</code> 断点（≤4）或请求级自动模式</td><td>读 0.1×（新模型 0.025–0.05×）；写 1.25×（5m）/ 2×（1h）</td><td>断点放「跨请求相同的最后一块」；最低 512 tok</td></tr>
+    <tr><td>DeepSeek</td><td>全自动，零参数</td><td>flash：$0.006 / 未命中 $0.30 每百万（≈2%）</td><td>完整命中前缀单元；usage 分列 hit/miss</td></tr>
+    <tr><td>OpenAI</td><td>全自动，零参数</td><td>5 折起，新模型最高约 9 折</td><td>≥1024 tok 起存，128 tok 步进</td></tr>
+  </tbody>
+</table></div>
+
+<h2><span class="no">四</span>工程守则（两仓落点）</h2>
+<ul>
+  <li><strong>易变内容放尾部</strong>：状态变化以 <code>&lt;system-reminder&gt;</code> 合成 user 消息注入 → ZCode <code>system-reminder/source.ts:208</code>（wrapSystemReminderForSource）；压缩时按上下文前缀识别保留 → <code>compact/manual.ts:144</code>。</li>
+  <li><strong>锚点在投影后、放末尾</strong>：清光旧锚 → 最后一条非 system 消息上放唯一 ephemeral 断点 → ZCode <code>runtime/helpers/provider-request-messages.ts:296-312</code>；compact 场景断点前移避开 marker（同文件 301 行注释）。</li>
+  <li><strong>系统提示在历史内演进</strong>：<code>systemPromptUpdate: 'in-history'</code> → DSH（deepseek-flash 等模型能力位）。</li>
+  <li><strong>辅助调用复用缓存</strong>：压缩 = 重放原包裹 + 尾部追加压缩指令（唯一新增）→ DSH <code>compaction-basic/src/summarizer.ts:145-151</code>，注释原话「使辅助调用成为上一次正式请求的真前缀」。</li>
+  <li><strong>没有锚点 API 也能吃缓存</strong>：DeepSeek / OpenAI 全自动——守住结构就是全部。</li>
+</ul>
+
+<h2><span class="no">五</span>术语</h2>
+<dl class="glossary">
+  <dt>前缀 <span class="en">prefix</span></dt><dd>请求序列化后从第 1 个 token 起的连续段；缓存的匹配单位是「最长公共前缀」。</dd>
+  <dt>断点 / 锚点 <span class="en">cache breakpoint</span></dt><dd>Anthropic 式显式缓存标记（<code>cache_control: {type: "ephemeral"}</code>），声明「存到这里为止」；最多 4 个，写入按 1.25× 计费。</dd>
+  <dt>命中 / 写入 <span class="en">cache hit / write</span></dt><dd>命中 = 读到已缓存前缀（0.1×）；写入 = 首次缓存该前缀（Anthropic 收 1.25×，自动缓存服务商不收显式写入费）。</dd>
+  <dt>投影 <span class="en">projection</span></dt><dd>把 harness 内部消息转成发往模型 API 最终形态的步骤（合并、重排、剥离元数据）——ZCode 特意在它之后才设锚点。</dd>
+  <dt>in-history</dt><dd>DSH 术语：系统提示的变更不替换开头，而是作为消息追加在历史内自己的位置，保住前缀。</dd>
+  <dt>KV 缓存 <span class="en">KV cache</span></dt><dd>推理时每层注意力的 Key/Value 中间结果；前缀相同即可复用——提示缓存的物理本体。</dd>
+</dl>
+
+<nav class="chapter-navigation">
+  <a href="../lessons/0001-prompt-caching.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><div><span>返回</span><strong>课程 0001 · 提示缓存</strong></div></a>
+  <a class="next-chapter" href="../index.html#ch5"><div><span>母题</span><strong>手册第 5 章 · 上下文工程</strong></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+</nav>
+</main>
+
+<footer class="site-footer">
+  <div class="page-width">
+    <div><strong>Harness Agent · 参考</strong><span>提示缓存速查表 —— 结构稳定是因，命中是果。</span></div>
+    <p>事实口径见官方文档（Anthropic / DeepSeek / OpenAI）。<a href="../index.html">返回手册 ↑</a></p>
+  </div>
+</footer>
+</body>
+</html>

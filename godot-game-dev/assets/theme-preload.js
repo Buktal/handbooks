@@ -1,0 +1,1 @@
+/* 预置主题，避免刷新时闪烁；支持 ?theme=dark|light 覆盖 */(function(){try{var q=new RegExp('[?&]theme=(dark|light)').exec(location.search);var t=q?q[1]:(localStorage.getItem('gd-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));document.documentElement.dataset.theme=t;}catch(e){}})();
