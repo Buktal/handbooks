@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="system prompt 组装解剖速查表：ZCode 与 DeepSeek Harness 两仓系统提示的组成块、顺序与分隔符，字节级源码对照。可打印。">
+<title>速查 · system prompt 组装解剖</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="site-brand" href="../index.html" aria-label="返回 Harness Agent 手册">
+      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M11 10v16m14-16v16M11 18h14" fill="none" stroke="white" stroke-width="2.5"/><circle cx="18" cy="18" r="3" fill="white"/></svg>
+      <span>Harness Agent</span>
+    </a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <a class="crumb" href="llm-input-inventory.html">输入清单</a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <span class="crumb">system prompt 组装解剖</span>
+    <span class="spacer"></span>
+    <button class="icon-button" id="theme-toggle" type="button"></button>
+  </div>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main class="lesson-body" id="main-content">
+<p class="lesson-meta">参考页 · 打印友好 · 输入盘点线附属 · 2026-10-19</p>
+<h1 class="lesson-title">system prompt 组装解剖<span>ZCode vs DeepSeek Harness：组成块 · 顺序 · 分隔符</span></h1>
+
+<p>一个问题进来：「system_prompt 由哪些内容组成？顺序是什么？段和段之间是 <code>---</code> 分隔符还是只是空行？」以下每一条都对齐两仓本地源码（基线：<a href="https://github.com/zai-org/ZCode/tree/aac4755666d09fdcd70272fcf063c077a639015f">ZCode aac4755</a> / <a href="https://github.com/deepseek-ai/deepseek-harness/tree/86a402200d95fecef4529d969836f1fe13c6cb0d">dsh 86a4022</a>），逐条可回查。</p>
+
+<div class="callout tip">
+  <span class="callout-title">💡 四句话结论</span>
+  <ol>
+    <li><strong>分隔符：两家都只有空行</strong>。<code>join("\n\n")</code>，没有 <code>---</code>、没有装饰线、没有标题行包装。段内结构感另想办法：ZCode 靠段自带 <code>#</code> markdown 标题；dsh 的段多为无标题短句，结构感全靠槽位顺序。</li>
+    <li><strong>ZCode 的 system prompt 不是一条消息</strong>：组装期就切成<strong>最多三条 system 消息</strong>（cli_prefix / stable / dynamic），各自打缓存标记——「分隔」发生在消息层，不只是文本层。</li>
+    <li><strong>dsh 是一个字符串、一条 system 消息</strong>：全部 section 按数字槽位排序后 <code>join('\n\n')</code>；内容变化时按路由能力「历史尾部追加新 system 消息」或「改写头部」。</li>
+    <li><strong>易变事实两家都不进 system</strong>：ZCode 规则/技能/日期走 meta_user → user 信封的 system-reminder；dsh 运行事实走 contexts → user 快照（supersedes 语义）。都是课程 <a href="../lessons/0001-prompt-caching.html">0001</a> 讲过的「不动头」缓存对齐。</li>
+  </ol>
+</div>
+
+<h2><span class="no">一</span>ZCode：三条 system 消息</h2>
+<p>组装链：<code>ContextBuilder.build()</code> 按固定顺序 push 各段 → <code>orderSectionsForInjection</code> 按「system-stable → system-dynamic → meta_user-stable → meta_user-dynamic」四格重排（<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/builder.ts#L313-L328">builder.ts:313</a>）→ <code>assembleSystemMessages</code> 把 system 段装进<strong>三条消息</strong>（<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/builder.ts#L234-L280">builder.ts:234</a>）、<code>assembleMetaUserAttachments</code> 把 meta_user 段装进两个附件信封（<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/builder.ts#L282-L310">builder.ts:282</a>）。</p>
+
+<pre><code><span class="syntax-comment">// 主智能体一次请求的头部区（消息层视角）</span>
+system ①  cli_prefix 段                  <span class="syntax-comment">（无缓存标记）</span>
+  "You are ZCode, an interactive coding agent"
+system ②  stable 段拼接                  cacheControl: ephemeral
+  "\nYou are an interactive ZCode agent that helps users with software
+   engineering tasks.\n\nIMPORTANT: 安全使用守则（逐字同 Claude 家）\n\n
+   # Harness\n- Text you output outside of tool use ……\n- Tools run behind ……"
+  <span class="syntax-comment">（桌面形态追加 "# ZCode Desktop Context ……" 一段）</span>
+system ③  dynamic 段拼接                 content = "\n\n" + 段拼接, ephemeral
+  "# Communicating with the user ……
+   \n\n# Session-specific guidance ……
+   \n\n# Memory ……
+   \n\n# Environment ……
+   \n\n# Output Style: <名> ……
+   \n\n# Context management ……
+   \n\ngitStatus: This is the git status at the start of the conversation. ……"
+user      &lt;system-reminder&gt; skills_listing …… &lt;/system-reminder&gt;
+user      &lt;system-reminder&gt; context_prefix（# agentsMd / # currentDate）…… &lt;/system-reminder&gt;
+user      真实用户输入（相邻 user 在 provider 投影时合并为同一条消息）
+
+<span class="syntax-comment">// 段与段之间：sections.map(s =&gt; s.content).join("\n\n")   ← builder.ts:351</span></code></pre>
+
+<p>逐段清单（「归属」＝装进哪条消息；③ 的段在消息内按此顺序出现）：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>段 source</th><th>归属</th><th>开头文字</th><th>启用条件</th><th>源码</th></tr></thead>
+  <tbody>
+    <tr><td><code>cli_prefix</code></td><td>①</td><td>You are ZCode, an interactive coding agent</td><td>恒有（workflowActor 除外）</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/sections/cli-prefix.ts#L8">cli-prefix.ts:8</a></td></tr>
+    <tr><td><code>identity</code></td><td>②</td><td>（空行起头）You are an interactive ZCode agent… + 安全段 + <code># Harness</code></td><td>无 customSystemPrompt 且非 workflowActor</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/sections/identity.ts#L32-L40">identity.ts:32</a></td></tr>
+    <tr><td><code>desktop_context</code></td><td>②</td><td><code># ZCode Desktop Context</code>（三个 <code>###</code> 小节）</td><td>presentationSurface=zcode_desktop</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/sections/desktop.ts#L4-L36">desktop.ts:4</a></td></tr>
+    <tr><td><code>dynamic_behavior</code></td><td>③</td><td><code># Communicating with the user</code></td><td>同 identity 条件</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/dynamic-sections.ts#L76-L89">dynamic-sections.ts:76</a></td></tr>
+    <tr><td><code>session_guidance</code></td><td>③</td><td><code># Session-specific guidance</code></td><td>有实际指导行才输出（如 Skill 工具+技能在场）</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/dynamic-sections.ts#L44-L74">dynamic-sections.ts:44</a></td></tr>
+    <tr><td><code>memory</code></td><td>③</td><td><code># Memory</code></td><td>memoryRoot 存在</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/sections/memory.ts#L34">memory.ts:34</a></td></tr>
+    <tr><td><code>env_info</code></td><td>③</td><td><code># Environment</code>（cwd/git/平台/shell/机型 bullets）</td><td>恒有</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/sections/env-info.ts#L66-L83">env-info.ts:66</a></td></tr>
+    <tr><td><code>output_style</code></td><td>③</td><td><code># Output Style: &lt;名&gt;</code></td><td>风格 prompt 非空</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/dynamic-sections.ts#L91-L100">dynamic-sections.ts:91</a></td></tr>
+    <tr><td><code>context_management</code></td><td>③</td><td><code># Context management</code></td><td>恒有</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/dynamic-sections.ts#L102-L108">dynamic-sections.ts:102</a></td></tr>
+    <tr><td><code>system_context</code></td><td>③</td><td>gitStatus: This is the git status…（<strong>无</strong> <code>#</code> 标题）</td><td>Git 仓库</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/sections/env-info.ts#L85-L102">env-info.ts:85</a></td></tr>
+    <tr><td><code>skills</code></td><td>meta_user → skills_listing</td><td>The following skills are available for use with the Skill tool:</td><td>技能存在且 Skill 工具可用</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/sections/skills.ts#L39-L58">skills.ts:39</a></td></tr>
+    <tr><td><code>request_user_context</code></td><td>meta_user → context_prefix</td><td><code># agentsMd</code>（规则文件 + MEMORY.md 索引）</td><td>存在规则或记忆索引</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/sections/request-user-context.ts#L63-L70">request-user-context.ts:63</a></td></tr>
+    <tr><td><code>current_date</code></td><td>meta_user → context_prefix</td><td><code># currentDate</code></td><td>currentDate 存在</td><td><a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/sections/current-date.ts#L13">current-date.ts:13</a></td></tr>
+  </tbody>
+</table></div>
+
+<p>context_prefix 附件有统一外包装（<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/builder.ts#L330-L339">builder.ts:330</a>）：开头 <em>As you answer the user's questions, you can use the following context:</em>，结尾 <em>IMPORTANT: this context may or may not be relevant…</em>——和 Claude Code 手册开头那段逐字同型。</p>
+
+<h3>三条身份路径与子代理</h3>
+<ul>
+  <li><strong>默认路径</strong>：上表全套。</li>
+  <li><strong>customSystemPrompt</strong>：正文替换 ②，并<strong>跳过整个 ③ 与 git 段</strong>（不混入 Session Guidance / output style）；meta_user 附件照旧。内容带 <code>\n</code> 前缀（<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/builder.ts#L108-L123">builder.ts:108</a>、<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/builder.ts#L116">:116</a>）。</li>
+  <li><strong>workflowActor</strong>：无 ①（cli_prefix 对脚本子代理是错误身份，源码注释原话），identity 换成工作流契约+persona；跳过面向用户对话的 desktop / dynamic_behavior / session_guidance 三段，保留 memory / env_info / output_style / context_management / system_context。与 customSystemPrompt 互斥（同在即 throw）。</li>
+  <li><strong>经典子代理</strong>：另一套 <code>buildSubagentContextSections</code>——专用子代理 CLI 前缀 + agentPrompt + 通用 notes + 环境，meta_user 另装（<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/subagent/context-builder.ts#L111">subagent/context-builder.ts:111</a>）。</li>
+</ul>
+
+<h3>字节级细节（缓存视角的「左边界」）</h3>
+<ul>
+  <li>段间连接：<code>join("\n\n")</code>，一个空行（<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/builder.ts#L350-L352">builder.ts:350</a>）。</li>
+  <li>消息 ③ 的 content 以 <code>\n\n</code> 起头——注释原话「dynamic system block 自带左边界，所有 provider 保持一致」（<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/builder.ts#L273-L274">builder.ts:273</a>）；identity 正文也以空行起头（<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/sections/identity.ts#L37">identity.ts:37</a> 起首空串）。前缀字节在组装期就被精确固定。</li>
+  <li>缓存标记：② ③ 各带 <code>ephemeral</code>，① 不带——按 Anthropic 断点语义，② 的标记已把 ① 一并划入可缓存前缀（课程 <a href="../lessons/0001-prompt-caching.html">0001</a> 的锚点知识）。</li>
+  <li>全表唯一的 <code>---</code> 出现在 memory 段<strong>内部</strong>的 frontmatter 示例代码块里（<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/sections/memory.ts#L38-L47">memory.ts:38</a>）——它是教模型写记忆文件的示例，不是分隔符。</li>
+</ul>
+
+<h2><span class="no">二</span>dsh：一个字符串、一条 system 消息</h2>
+<p>组装链是注册-排序-渲染三步，全部在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/86a402200d95fecef4529d969836f1fe13c6cb0d/packages/core/system-prompt/src/index.ts">packages/core/system-prompt/src/index.ts</a>：</p>
+
+<pre><code>插件各自注册  systemPrompt.section({ name, order, text })   <span class="syntax-comment">← 每个插件自己写</span>
+        │
+        ▼  assemble()（index.ts:614）
+合并 global / scoped（同名 scoped 覆盖 global）
+→ 按 order 升序排序（平局按名字典序，index.ts:248）
+→ waterfall 'system-prompt/assemble'（插件可再改）
+→ 若有 complete 段激活：只剩它一个（index.ts:681）
+        │
+        ▼  renderPrompt()（index.ts:290）
+插值 {{variable}}（未知变量直接 throw）
+→ 滤掉空段 → sections.join('\n\n')
+        │        <span class="syntax-comment">← 一个字符串 = 全部系统提示</span>
+        ▼  SystemPromptProjection.project（runtime-context.ts:88）
+首请求：头部一条 system 消息（surface node 0）
+文本变化：路由支持 in-history 且同 series → 历史尾部追加新 system
+          否则 → 改写头部 system、清空后续节点</code></pre>
+
+<p>渲染出来的样子（启用段按槽位顺序空行相连，示例为实锤原文）：</p>
+<pre><code>You are an AI agent powered by DeepSeek Harness.
+
+Check the [exit code: N] marker on every bash result; investigate failures before moving on.
+
+Read a file before editing it (the default fs-observation-policy requires it), unless you just created or edited it in this session.
+……</code></pre>
+
+<p>顺序不由任何装配函数决定，而是<strong>集中分配的数字槽位表</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/86a402200d95fecef4529d969836f1fe13c6cb0d/packages/core/system-prompt/src/index.ts#L131-L165">index.ts:131</a>）。已见注册名见 dsh 审计；「—」表示槽位存在但仓库内未见注册（留给第三方插件）：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>槽位（order）</th><th>已见注册</th><th>一句话</th></tr></thead>
+  <tbody>
+    <tr><td>HARNESS_IDENTITY (−1000)</td><td><code>harness:identity</code></td><td>固定一行身份（includeHarnessIdentity=false 可关）</td></tr>
+    <tr><td>DEPLOYMENT_PERSONA_PREFIX (0)</td><td><code>deployment:persona-prefix</code></td><td>部署/preset 角色前缀；scoped 同名可覆盖</td></tr>
+    <tr><td>PLAN_POLICY (500)</td><td><code>plan:policy</code></td><td>计划模式开启时才有正文（函数式返回空串）</td></tr>
+    <tr><td>TEAM_POLICY (600)</td><td><code>team:policy</code></td><td>实验团队协作</td></tr>
+    <tr><td>PTC_ONLY (800)</td><td><code>tools:ptc-only</code></td><td>PTC 模式约束</td></tr>
+    <tr><td>FILE_REFERENCE (900)</td><td><code>context:file-reference</code></td><td>本地文件引用指导（read 工具可见时）</td></tr>
+    <tr><td>TOOL_BASH…TOOL_PTY (1000–1700)</td><td><code>tool:bash/pwsh/read/write/edit/glob/grep/jobs/pty</code></td><td>九个内置工具的跨调用指导，多为 1–2 句</td></tr>
+    <tr><td>TOOL_WEB_SEARCH / TOOL_WEB_FETCH (2000/2100)</td><td><code>tool:web_search</code> / <code>tool:web_fetch</code></td><td>web 工具指导</td></tr>
+    <tr><td>TOOL_LSP / TOOL_SESSION_QUERY / TOOL_GOAL (2200–2400)</td><td><code>tool:lsp</code> / <code>tool:session-query</code> / <code>tool:goal</code></td><td>各工具指导（session-query 实验）</td></tr>
+    <tr><td>TOOL_WORKFLOW / TOOL_RALPH / TOOL_SUBAGENT (2600–2800)</td><td><code>tool:* [workflow]</code> / <code>tool:ralph</code> / <code>tool:* [subagent]</code></td><td>编排与委派指导</td></tr>
+    <tr><td>TOOL_REPORT (2900)</td><td>—</td><td>预留</td></tr>
+    <tr><td>TOOL_COMPUTER_USE (3000)</td><td><code>computer-use:*</code></td><td>实验电脑操作</td></tr>
+    <tr><td>MCP_SERVERS (3100)</td><td><code>mcp:${server}</code> / <code>mcp-resource-servers</code></td><td>服务器 instructions / 资源目录</td></tr>
+    <tr><td>TOOLS_SDK (5000)</td><td><code>tools:sdk</code></td><td>PTC 模式按可见工具生成的 SDK</td></tr>
+    <tr><td>DELIVERABLE_FILE_REFERENCES (9000)</td><td><code>ui:deliverable-file-references</code></td><td>交付物引用格式</td></tr>
+    <tr><td>STRUCTURED_OUTPUT (9900)</td><td><code>tool:structured_output</code></td><td>子代理结构化结果约束</td></tr>
+    <tr><td>HARNESS_SOURCE / WEB_SURFACE (10000/10100)</td><td><code>harness:source</code> / <code>app:web-surface</code></td><td>源码位置 / Web 界面指导（放尾部）</td></tr>
+    <tr><td>DEPLOYMENT_PERSONA_SUFFIX (10200)</td><td><code>deployment:persona-suffix</code></td><td>角色后缀，收尾</td></tr>
+  </tbody>
+</table></div>
+
+<p>注意身份的<strong>分节</strong>：harness 身份一行在最前（−1000），部署 persona 前缀跟在后面（0）、后缀垫底（10200）——「你是谁」由 harness 一句话 + 部署者前后夹注组成，与 ZCode「cli_prefix + 大块 identity」的浓墨重笔相反。</p>
+
+<h3>易变事实不进 system：contexts 快照</h3>
+<p>运行事实（工作目录、沙箱/审批策略、子代理委托、harness 源码路径、Web URL）注册为 <strong>contexts</strong>，渲染成 user 角色快照而非 system 段——槽位表注释原话：「Process-specific paths and endpoints stay out of the cached system prompt」（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/86a402200d95fecef4529d969836f1fe13c6cb0d/packages/core/system-prompt/src/index.ts#L170-L179">index.ts:170</a>）。快照有统一头部并声明覆盖语义（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/86a402200d95fecef4529d969836f1fe13c6cb0d/packages/core/system-prompt/src/index.ts#L314-L318">index.ts:314</a>）：</p>
+<pre><code>Current runtime context. This snapshot supersedes earlier runtime-context snapshots.
+
+&lt;工作目录&gt;\n\n&lt;沙箱策略&gt;\n\n&lt;审批策略&gt;……</code></pre>
+<p>contexts 槽位（7 个）：WORKING_DIRECTORY(100)、SANDBOX_POLICY(110)、APPROVAL_POLICY(115)、SUBAGENT_DELEGATION(120)、TEAM_IDENTITY(125)、HARNESS_SOURCE(200)、WEB_SURFACE(210)；前者的 working-directory 与 team:identity 为 required（suppressRuntimeContext 也保留）。</p>
+
+<h2><span class="no">三</span>两仓对照</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>维度</th><th>ZCode</th><th>DeepSeek Harness</th></tr></thead>
+  <tbody>
+    <tr><th>组成块粒度</th><td>≈10 个大段，成块文档，自带 <code>#</code>/<code>###</code> 标题</td><td>30+ 个微段，多为 1–2 句无标题短文</td></tr>
+    <tr><th>谁在写</th><td>中心化：<code>core/src/context/sections/</code> 一个目录</td><td>联邦化：每个插件自注册，槽位集中分配</td></tr>
+    <tr><th>顺序机制</th><td>代码 push 顺序 + 四格重排（stable/dynamic × system/meta_user）</td><td>数字槽位升序，平局按名字典序</td></tr>
+    <tr><th>分隔符</th><td colspan="2">两家相同：<code>join("\n\n")</code> 空行；无 <code>---</code>。dsh 空段渲染时直接消失</td></tr>
+    <tr><th>system 消息条数</th><td>最多 3 条（①cli_prefix ②stable ③dynamic）</td><td>1 条（更新时尾部追加或头部改写，可多条并存于历史）</td></tr>
+    <tr><th>缓存策略</th><td>显式：② ③ 各打 <code>ephemeral</code> 断点</td><td>无显式标记：靠 DeepSeek 磁盘缓存自动前缀；pi-ai 路由可传 cacheRetention 偏好</td></tr>
+    <tr><th>易变事实去向</th><td>meta_user → user 信封 <code>&lt;system-reminder&gt;</code></td><td>contexts → user 快照（supersedes 头部）</td></tr>
+    <tr><th>插值</th><td>无（内容直拼）</td><td><code>{{variable}}</code> 严格插值，未知变量 throw</td></tr>
+    <tr><th>整份替换</th><td>customSystemPrompt 替正文、跳过 ③；workflowActor 第三条路径</td><td><code>complete: true</code> 段成为唯一 section；persona 前后缀夹注</td></tr>
+  </tbody>
+</table></div>
+<p>一句话收束：<strong>粒度反转</strong>——ZCode 段少而重、顺序写死在代码流里、靠消息切分服务缓存；dsh 段多而轻、顺序写在槽位表里、靠「易变内容移出 system」服务缓存。两家殊途同归的点只有一条：别让会变的东西住在 system 里。</p>
+
+<h2><span class="no">四</span>易错点</h2>
+<ul>
+  <li><strong>「system prompt」有宽窄两义</strong>：窄义＝renderPrompt 产出的那一个字符串（dsh）/ assembleSystemMessages 产出的那三条消息（ZCode）；宽义＝整个请求头部区（含 meta_user / contexts 的 user 信封内容）。讨论时先对齐口径，本页表格用窄义，消息示意图含宽义落位。</li>
+  <li><strong>ZCode ②③ 是两条消息，不是一条里两段</strong>；到 Anthropic 出口落成顶层 system 参数里的三个 text 块，到 OpenAI-compatible 出口被合并成一条（见下条）——别把某种 wire 形态当成组装结构。</li>
+  <li><strong>「上下文只有一条 system」是 chat-completions 直觉，只对了一半</strong>：指令正文确实只有一份，但「几条 system 消息」只是 wire 表示法，harness 内部两家都持多条（ZCode <code>ModelInputMessage[]</code> 多条 <code>role:"system"</code> 并存，<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/runtime/helpers/provider-request-messages.ts#L316-L333">provider-request-messages.ts:316</a> 按 role 遍历它们）。wire 层三家各异：Anthropic 落成 system 参数多个 text 块、各带 cache_control（切三条的全部目的）；DeepSeek Messages 顶层 system 参数 + 允许 <code>role:'system'</code> 消息留在历史中（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/86a402200d95fecef4529d969836f1fe13c6cb0d/packages/llm/llm-deepseek/src/serialize.ts#L106-L116">serialize.ts:106</a>）；旧式 OpenAI-compatible 只吃一条开头 system——ZCode 为此在序列化边界按序合并，<code>join("")</code> 零增删字节（③ 自带的 <code>\n\n</code> 左边界在此兑现），注释原话「Core 为 Anthropic cache boundary 有意保留多段」（<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/adapters/src/model/system-message-compat.ts#L21-L23">system-message-compat.ts:21</a>，仅 <code>providerKind === "openai-compatible"</code> 时合并，<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/adapters/src/model/transform.ts#L50-L53">transform.ts:50</a>）。两副真身对比：
+
+<pre><code><span class="syntax-comment">// OpenAI 兼容出口：出门前粘成一条（三块 join("")，零字节增删）</span>
+{ "messages": [
+    {"role": "system", "content": "You are ZCode…（全部指令，一大段）"},
+    {"role": "user",   "content": "帮我修个 bug"} ] }
+
+<span class="syntax-comment">// Anthropic 出口：system 是独立格子（不在 messages 里），可放多块、块上贴缓存标签</span>
+{ "system": [
+    {"type": "text", "text": "You are ZCode, an interactive coding agent"},
+    {"type": "text", "text": "\nYou are an interactive…", "cache_control": {…}},
+    {"type": "text", "text": "\n\n# Communicating…",     "cache_control": {…}} ],
+  "messages": [ {"role": "user", "content": "帮我修个 bug"} ] }</code></pre></li>
+  <li><strong>dsh 槽位表 ≠ 实际内容</strong>：槽位是注册表里的「车位」，没插件注册就什么都不发；某段是否在场还取决于函数式 text 当轮返回非空（如 plan:policy 未开启时返回空串，渲染时被滤掉）。</li>
+  <li><strong>stable/dynamic 不是「会不会变」</strong>：ZCode 的 cacheHint 是给缓存分层的提示（断点落在哪），③ 里同样有恒有段（env_info、context_management）。</li>
+</ul>
+
+<h2><span class="no">五</span>去哪看原文</h2>
+<ul>
+  <li><strong>主推荐（本次核对基线）</strong>：<a href="https://github.com/zai-org/ZCode/blob/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/core/src/context/builder.ts">ZCode builder.ts</a> 与 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/86a402200d95fecef4529d969836f1fe13c6cb0d/packages/core/system-prompt/src/index.ts">dsh system-prompt/src/index.ts</a>——两份文件各自读完，本页所有结论都能自行复现。组装实况示例（含硬编码 vs 可覆盖标注）见 <a href="zcode-system-prompt-demo.md">zcode-system-prompt-demo.md</a>。</li>
+  <li>手册实文摘录：<a href="../index.html#ch9">9.8 ZCode Prompt 实文</a> · <a href="../index.html#ch10">10.7 dsh Prompt 实文</a>（正文风格与措辞，本页管结构不管文风）。</li>
+  <li>配套盘点：<a href="llm-input-inventory.html">两仓模型输入源码图与清单</a>（369 项全量） · <a href="zcode-input-source-audit.md">ZCode 审计</a> · <a href="dsh-input-source-audit.md">dsh 审计</a> · <a href="system-reminder.html">system-reminder 全来源速查表</a>（meta_user 信封细节）。</li>
+  <li>缓存视角（为什么这样切）：课程 <a href="../lessons/0001-prompt-caching.html">0001 · 提示缓存</a> 与 <a href="prompt-caching.html">缓存速查表</a>。</li>
+</ul>
+
+<div class="callout tip">
+  <span class="callout-title">💡 我随时在</span>
+  本页任何一条想亲眼看源码验证（「orderSectionsForInjection 那四行 filter 到底怎么排的？」「complete 段是什么时候用？」），直接回会话提问，我带你逐行走读。提问比硬啃快十倍。
+</div>
+
+<p class="lesson-meta">基线：ZCode aac4755666d · Deepseek-Harness 86a402200d（2026-10-19 本地核对）。行号随提交漂移，以基线链接为准。</p>
+</main>
+
+<footer class="site-footer">
+  <p><a href="../index.html">← 返回手册</a> · <a href="llm-input-inventory.html">输入清单</a> · <a href="system-reminder.html">system-reminder 速查</a></p>
+</footer>
+</body>
+</html>

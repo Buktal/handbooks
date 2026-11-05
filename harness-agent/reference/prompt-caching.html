@@ -43,7 +43,7 @@
 <ol>
   <li>改动落在包裹的第几块？<strong>越靠前伤害越大</strong>（tools 变 → 全部失效；system 变 → system+messages 失效）。</li>
   <li>是「末尾追加」还是「改写既有内容」？追加 → 前缀无损；改写 → 从该块起截断。</li>
-  <li>易变内容（日期、git 状态、todo、模式）放哪？→ <strong>一律尾部</strong>：合成 user 消息 + <code>&lt;system-reminder&gt;</code> 包装，绝不进 system prompt。</li>
+  <li>易变内容（日期、git 状态、todo、模式）放哪？→ <strong>一律尾部</strong>——尾部指<strong>整个包裹（消息数组）的末尾</strong>，不是单条消息内部：以合成 user 消息 + <code>&lt;system-reminder&gt;</code> 包装追加，绝不进 system prompt。</li>
   <li>系统提示必须变更？→ DSH 方案：<code>systemPromptUpdate: 'in-history'</code>，新提示作为消息追加在历史内自己的位置，开头永不动。</li>
 </ol>
 
@@ -57,11 +57,26 @@
   </tbody>
 </table></div>
 
+<h3 id="explicit-vs-auto">显式锚点 vs 全自动：同机制、两种治理</h3>
+<p>缓存从来不是独立的 API 调用——显式模式也只是<strong>同一次请求里多带一个 <code>cache_control</code> 字段</strong>，隐式模式是这个字段根本不存在。两者共享同一物理机制（KV 复用）与同一前提（前缀逐字节相同），区别只在<strong>谁定边界、写入是否计费</strong>：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>维度</th><th>显式锚点（Anthropic 断点）</th><th>全自动（DeepSeek / OpenAI / Anthropic 请求级自动）</th></tr></thead>
+  <tbody>
+    <tr><td>边界决定权</td><td>你——锚点钉在「跨请求逐字节相同的最后一块」上</td><td>服务商——按最长公共前缀自动匹配</td></tr>
+    <tr><td>写入费</td><td>收溢价：1.25×（5m）/ 2×（1h）</td><td>不收显式写入费，缓存是服务商内部优化</td></tr>
+    <tr><td>分层策略</td><td>可多断点分层：tools+system 一层、对话尾一层，可混 TTL（1h 条目须排在 5m 前）</td><td>单一策略，无分层、无 TTL 旋钮</td></tr>
+    <tr><td>接入成本</td><td>要懂渲染顺序（tools→system→messages）、≤4 断点、投影时机</td><td>零代码零维护</td></tr>
+    <tr><td>可移植性</td><td>仅 Anthropic 方言</td><td>跨服务商通用</td></tr>
+    <tr><td>放错代价</td><td>锚点落在易变内容之后 → 每轮写一条永不被读的条目，<strong>静默无报错</strong>（cache_creation 居高、cache_read 追不上共享前缀）</td><td>无处放错，但边界不可设计——<strong>结构是唯一杠杆</strong></td></tr>
+  </tbody>
+</table></div>
+
 <h2><span class="no">四</span>工程守则（两仓落点）</h2>
 <ul>
   <li><strong>易变内容放尾部</strong>：状态变化以 <code>&lt;system-reminder&gt;</code> 合成 user 消息注入 → ZCode <code>system-reminder/source.ts:208</code>（wrapSystemReminderForSource）；压缩时按上下文前缀识别保留 → <code>compact/manual.ts:144</code>。</li>
   <li><strong>锚点在投影后、放末尾</strong>：清光旧锚 → 最后一条非 system 消息上放唯一 ephemeral 断点 → ZCode <code>runtime/helpers/provider-request-messages.ts:296-312</code>；compact 场景断点前移避开 marker（同文件 301 行注释）。</li>
   <li><strong>系统提示在历史内演进</strong>：<code>systemPromptUpdate: 'in-history'</code> → DSH（deepseek-flash 等模型能力位）。</li>
+  <li><strong>状态告知双轨</strong>：能用原生 <code>role:"system"</code>（对话中部 system 消息）就用原生——ZCode 按模型能力位升级、落点非法自动降级回 wrapper（provider-mid-conversation-system.ts）；DSH 声明制能力位解锁 in-history 原生 system 轮次（models.ts）。<code>&lt;system-reminder&gt;</code> 是兜底与保因果位置层，非待淘汰旧方案；注入时刻在当轮末尾，随对话生长散布历史各处——不变式仍是只增不改。构造时机三分（ZCode source.ts）：头部区源（context_prefix/skills_listing）会话级一次写成；事件源（incoming_message 等）发生即落盘冻结；当轮源（todo_reminder/runtime_mode 等 12 类）组装请求时按需生成、生成即固化——三区正对应伤害半径（全 31 源清单见 <a href="system-reminder.html">system-reminder 速查表</a>）。</li>
   <li><strong>辅助调用复用缓存</strong>：压缩 = 重放原包裹 + 尾部追加压缩指令（唯一新增）→ DSH <code>compaction-basic/src/summarizer.ts:145-151</code>，注释原话「使辅助调用成为上一次正式请求的真前缀」。</li>
   <li><strong>没有锚点 API 也能吃缓存</strong>：DeepSeek / OpenAI 全自动——守住结构就是全部。</li>
 </ul>
@@ -69,7 +84,7 @@
 <h2><span class="no">五</span>术语</h2>
 <dl class="glossary">
   <dt>前缀 <span class="en">prefix</span></dt><dd>请求序列化后从第 1 个 token 起的连续段；缓存的匹配单位是「最长公共前缀」。</dd>
-  <dt>断点 / 锚点 <span class="en">cache breakpoint</span></dt><dd>Anthropic 式显式缓存标记（<code>cache_control: {type: "ephemeral"}</code>），声明「存到这里为止」；最多 4 个，写入按 1.25× 计费。</dd>
+  <dt>断点 / 锚点 <span class="en">cache breakpoint</span></dt><dd>Anthropic 式显式缓存标记（<code>cache_control: {type: "ephemeral"}</code>），声明「存到这里为止」；最多 4 个，写入按 1.25× 计费。注意<strong>锚（请求里的标记）≠ 条目（缓存里的存量）</strong>：对话尾的锚每轮前移，向前读上一轮写的旧条目、在末尾压新条目（只对增量计写入费）——今天的锚是明天的命中。</dd>
   <dt>命中 / 写入 <span class="en">cache hit / write</span></dt><dd>命中 = 读到已缓存前缀（0.1×）；写入 = 首次缓存该前缀（Anthropic 收 1.25×，自动缓存服务商不收显式写入费）。</dd>
   <dt>投影 <span class="en">projection</span></dt><dd>把 harness 内部消息转成发往模型 API 最终形态的步骤（合并、重排、剥离元数据）——ZCode 特意在它之后才设锚点。</dd>
   <dt>in-history</dt><dd>DSH 术语：系统提示的变更不替换开头，而是作为消息追加在历史内自己的位置，保住前缀。</dd>

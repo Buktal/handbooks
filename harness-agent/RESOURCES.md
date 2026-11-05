@@ -26,11 +26,26 @@
   全自动上下文缓存（零 API 改动）、「完整命中前缀单元」匹配规则、usage 中 hit/miss 字段。用于：手册 5.4、第 10 章与课程 0001。
 - [Docs: Prompt caching — OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching)
   自动提示缓存（1024 token 起存、128 token 步进）。用于：课程 0001 服务商对照。
+- [Docs: Claude Code Plugins — Anthropic](https://code.claude.com/docs/en/plugins)
+  插件官方文档：插件＝组件目录＋`.claude-plugin/plugin.json` 清单；组件（skills/agents/hooks/MCP）、marketplace 机制与「每个入口名字+描述每轮占上下文」的代价口径。用于：课程 0002 与手册第 8 章的主推荐出处。
+- [Spec: Agent Skills 开放格式](https://agentskills.io)
+  SKILL.md 能力文件的开放格式规范——「markdown 能力文件跨 harness 事实趋同」的实证。用于：课程 0002 跨方言对比。
+
+- [Docs: Text generation — OpenAI](https://developers.openai.com/api/docs/guides/text)
+  模型请求中的 instructions、消息角色与指令优先级，供 API 背景阅读；模型输入源码清单的实现依据仅取下面两仓本地快照。
 
 ## Repositories（实证参考）
 
 - [ZCode](https://github.com/zai-org/ZCode) — Z.ai 官方开源的编码智能体工作台（PUBLIC，官方自述 "Z.ai's coding agent harness. Powerful, intelligent, extensible."；桌面 / Web / 终端三形态，运行时在 `apps/zcode-cli/`）。手册第 9 章走读对象。
 - [deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) — DeepSeek 官方开源的通用 harness（PUBLIC，官方自述 "Everything is a Plugin."，命令名 `dsh`）。手册第 10 章走读对象。
+- [dsh-superagent-prototype](https://github.com/deepseek-ai/dsh-superagent-prototype) — DeepSeek Harness 团队的研究原型（Router/Worker 编排：判定代替拆分、派工代替认领、宿主中转代替直连），随设计文章《Exploring Super-agent Design: Towards a More Autonomous Agent System》发布；README 明言系研究代码且部分设计未实现。本地 `D:/GitHub/DSH-SuperAgent-Prototype`，提交 e96d508（2026-10-31）。课程 0003 走读对象；其 docs/000–008 编号文档链（域模型 / 执行 / 架构）是高质量自文档。
+
+## 模型输入清单的源码依据（2026-10-19）
+
+- ZCode：本地 D:/GitHub/ZCode，提交 [aac4755666d](https://github.com/zai-org/ZCode/tree/aac4755666d09fdcd70272fcf063c077a639015f)。从 apps/zcode-cli/packages/core/src/context/builder.ts、runtime/helpers/provider-request-messages.ts 追到 adapters/model 的实际请求；补查工具、客户端内容序列化、子代理和辅助调用。逐项记录见 [ZCode审计](reference/zcode-input-source-audit.md)。
+- Deepseek-Harness：本地 D:/GitHub/Deepseek-Harness，提交 [86a402200d](https://github.com/deepseek-ai/deepseek-harness/tree/86a402200d95fecef4529d969836f1fe13c6cb0d)。从 packages/core/system-prompt、agent-loop、session 追到 packages/llm，并扫描非测试插件贡献和独立/外部模型调用。逐项记录见 [dsh审计](reference/dsh-input-source-audit.md)。
+- [模型输入架构图与清单](reference/llm-input-inventory.html)：两仓各自实际结构，附中文短说明与提交固定的源码行号链接；[旧页处置记录](reference/input-inventory-reconciliation.md)仅用于追溯移除、合并和限定范围的原标签，不再作为架构依据。
+- [system prompt 组装解剖](reference/system-prompt-anatomy.html)：两仓系统提示的组成块、顺序与分隔符字节级对照（ZCode 三条 system 消息切分 / dsh 槽位排序单消息），主推荐出处即两仓 `context/builder.ts` 与 `core/system-prompt/src/index.ts`（基线提交同上）。
 
 ## Wisdom (Communities)
 

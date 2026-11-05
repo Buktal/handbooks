@@ -1,0 +1,189 @@
+/* 两仓源码输入地图；复用手册主题，保持 file:// 独立阅读。 */
+.input-inventory { max-width: 1248px; margin: 0 auto; padding: 40px 32px 70px; }
+.inventory-intro { margin-bottom: 38px; }
+.inventory-intro h1 { font-size: 36px; letter-spacing: -.025em; }
+.inventory-lead { max-width: 800px; margin: 18px 0; color: var(--fg-muted); }
+.lesson-meta { margin-top: 0; font-size: 12px; color: var(--fg-muted); }
+.inventory-baselines { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 20px 0; font-size: 12px; }
+.inventory-baselines a { text-decoration: none; margin-left: 5px; }
+.inventory-view-links { display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: 13px; }
+.inventory-heading-row { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; }
+.inventory-heading-row h2 { margin: 0; font-size: 24px; }
+.inventory-caption { color: var(--fg-muted); font-size: 12px; }
+.input-architecture { border-top: 1px solid var(--border); padding-top: 28px; }
+.architecture-summary { margin: 12px 0 25px; color: var(--fg-muted); font-size: 14px; }
+.source-architecture { padding-top: 22px; margin-bottom: 36px; }
+.source-architecture + .source-architecture { border-top: 1px solid var(--border); }
+.source-architecture > .inventory-heading-row { margin-bottom: 22px; }
+.source-architecture > .inventory-heading-row h3 { margin: 0; font-size: 23px; }
+.source-architecture > .inventory-heading-row > a { font-size: 12px; }
+.architecture-plot { position: relative; padding-bottom: 62px; }
+.architecture-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.architecture-wire { fill: none; stroke: var(--svg-line); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.architecture-return-wire { stroke-dasharray: 4 4; }
+.architecture-wires marker path { fill: var(--svg-line); }
+.architecture-edge-label { fill: var(--fg-muted); font: 12px var(--font-body); }
+.architecture-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr); gap: 52px; align-items: stretch; }
+.architecture-column { position: relative; z-index: 1; min-width: 0; }
+.architecture-stage { margin: 0 0 18px; font-size: 12px; font-weight: 500; color: var(--fg-muted); }
+.architecture-source { padding: 12px 0 14px 14px; margin-bottom: 14px; border-left: 2px solid var(--border-strong); background: var(--bg); }
+.architecture-source:last-child { margin-bottom: 0; }
+.architecture-source h4 { margin: 0 0 7px; font-family: var(--font-code); font-size: 13px; overflow-wrap: anywhere; }
+.architecture-source h4 a { color: var(--heading); text-decoration: none; }
+.architecture-source p { margin: 0; color: var(--fg-muted); font-size: 12px; }
+.architecture-assembly, .architecture-request { display: flex; flex-direction: column; }
+.architecture-assembler { margin-top: auto; padding: 12px 17px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--bg-soft); }
+.architecture-assembler ol { margin: 0; padding-left: 18px; font-size: 12px; }
+.architecture-assembler li { padding: 0; margin: 12px 0; line-height: 1.75; }
+.architecture-assembler li > a { font-family: var(--font-code); font-size: 12px; overflow-wrap: anywhere; text-decoration-color: var(--border-strong); }
+.architecture-assembler li span { display: block; color: var(--fg-muted); font-size: 12px; margin-top: 5px; }
+.architecture-local-note { margin: 12px 0 auto; font-size: 12px; color: var(--fg-muted); }
+.architecture-payload { margin-top: auto; border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; background: var(--bg); }
+.architecture-payload-part { display: block; padding: 13px 15px; color: var(--fg); text-decoration: none; }
+.architecture-payload-part + .architecture-payload-part { border-top: 1px solid var(--border); }
+.architecture-payload-part:hover { background: var(--surface-hover); color: var(--fg); }
+.architecture-payload-part strong { display: block; font-size: 13px; font-weight: 550; overflow-wrap: anywhere; }
+.architecture-payload-part span { display: block; margin-top: 5px; font-size: 12px; color: var(--fg-muted); }
+.architecture-model { width: max-content; max-width: 100%; min-width: 140px; margin: 32px auto auto; padding: 9px 17px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--bg); text-align: center; }
+.architecture-model strong { display: block; font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+.architecture-model span { display: block; font-size: 11px; color: var(--fg-muted); overflow-wrap: anywhere; }
+.architecture-feedback-mobile { display: none; }
+.architecture-auxiliary { display: flex; align-items: baseline; gap: 18px 30px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; }
+.architecture-auxiliary > strong { flex-shrink: 0; font-size: 12px; font-weight: 550; }
+.architecture-auxiliary > div { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.inventory-comparison { margin: 44px 0 28px; }
+.inventory-comparison h2 { margin-bottom: 14px; font-size: 24px; }
+.inventory-comparison-wrap { max-width: 100%; overflow-x: auto; }
+.inventory-comparison table { margin: 0; }
+.inventory-comparison table th, .inventory-comparison table td { border-left: 0; padding: 12px 15px; }
+.inventory-comparison thead th { background: var(--bg-soft); }
+.inventory-comparison tbody th { background: transparent; white-space: normal; width: 16%; }
+.inventory-comparison td { width: 42%; }
+.inventory-comparison td a { color: var(--fg); text-decoration-color: var(--border-strong); }
+.inventory-comparison td a:hover { color: var(--accent); }
+.inventory-sources { margin-top: 26px; color: var(--fg-muted); font-size: 13px; }
+.inventory-sources summary { color: var(--fg); width: fit-content; }
+.inventory-sources p { max-width: 950px; }
+.inventory-report-links { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 18px 0; }
+.inventory-list-heading { margin: 52px 0 30px; }
+.inventory-list-heading h2 { margin-bottom: 10px; font-size: 25px; }
+.inventory-list-heading p { margin: 0; font-size: 14px; color: var(--fg-muted); }
+.inventory-list-layout { display: grid; grid-template-columns: 186px minmax(0,1fr); gap: 48px; align-items: start; }
+.inventory-side-nav { position: sticky; top: calc(var(--header-height) + 20px); max-height: calc(100dvh - var(--header-height) - 40px); overflow-y: auto; scrollbar-width: thin; border-left: 1px solid var(--border); padding-right: 5px; }
+.inventory-side-nav a { display: block; margin: 2px 0; padding: 5px 12px; color: var(--fg-muted); text-decoration: none; font-size: 12px; line-height: 1.8; }
+.inventory-side-nav a:hover { background: var(--bg-soft); color: var(--heading); }
+.inventory-side-nav a[aria-current="location"] { color: var(--accent); background: var(--accent-soft); }
+.inventory-side-nav .inventory-overview-link { margin-bottom: 18px; color: var(--link); }
+.inventory-side-nav .inventory-nav-heading { color: var(--heading); font-size: 13px; font-weight: 600; margin-top: 18px; }
+.inventory-nav-project + .inventory-nav-project { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 4px; }
+.inventory-content { min-width: 0; }
+.inventory-project { margin-bottom: 65px; }
+.inventory-project-header { padding-top: 22px; border-top: 2px solid var(--border-strong); }
+.inventory-project-header p { margin-top: 12px; font-size: 13px; color: var(--fg-muted); }
+.inventory-back-link { font-size: 12px; white-space: nowrap; }
+.inventory-cluster { margin-top: 38px; }
+.inventory-cluster-title { margin: 0 0 22px; padding: 9px 13px; background: var(--bg-soft); border-left: 3px solid var(--border-strong); font-size: 18px; }
+.inventory-topic { margin-top: 30px; }
+.inventory-topic h4 { margin: 0 0 12px; font-size: 18px; }
+.inventory-topic-key { display: block; margin-top: 6px; font-family: var(--font-code); font-size: 12px; font-weight: 400; color: var(--fg-muted); overflow-wrap: anywhere; letter-spacing: 0; }
+.inventory-group-note { margin: 8px 0 16px; font-size: 12px; color: var(--fg-muted); }
+.inventory-items { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--border); }
+.inventory-items > li { position: relative; margin: 0; padding: 13px 58px 13px 0; border-top: 1px solid var(--border); line-height: 1.85; scroll-margin-top: calc(var(--header-height) + 25px); }
+.inventory-item-content { display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.15fr); gap: 22px; align-items: baseline; }
+.inventory-item-name { justify-self: start; align-self: start; min-width: 0; text-decoration: none; }
+.inventory-item-name code { font-size: 12px; overflow-wrap: anywhere; }
+.inventory-item-name:hover code { color: var(--accent); border-color: var(--border-strong); }
+.inventory-description { font-size: 14px; color: var(--fg); }
+.inventory-evidence summary { position: absolute; right: 0; top: 13px; font-size: 11px; color: var(--fg-muted); padding: 1px 0 1px 6px; }
+.inventory-evidence summary:hover { color: var(--accent); }
+.inventory-evidence-body { margin-top: 13px; padding: 12px 15px; background: var(--bg-soft); border-left: 2px solid var(--border-strong); font-size: 12px; color: var(--fg-muted); }
+.inventory-evidence-body p { margin: 0 0 9px; }
+.inventory-evidence-body strong { font-weight: 500; margin-right: 5px; }
+.inventory-source-links { display: grid; gap: 7px; }
+.inventory-source-links a { font-family: var(--font-code); font-size: 11px; overflow-wrap: anywhere; }
+.inventory-topic:target h4, .inventory-project:target h2, .inventory-cluster:target .inventory-cluster-title { color: var(--accent); }
+.inventory-items > li:target { background: var(--accent-soft); outline: 3px solid var(--accent-soft); }
+.inventory-footer { border-top: 1px solid var(--border); padding-top: 20px; font-size: 13px; color: var(--fg-muted); }
+@media (max-width: 1050px) {
+  .input-inventory { padding-left: 24px; padding-right: 24px; }
+  .architecture-columns { gap: 34px; }
+  .architecture-assembler { padding: 10px 13px; }
+  .inventory-list-layout { grid-template-columns: 156px minmax(0,1fr); gap: 30px; }
+  .inventory-item-content { gap: 16px; }
+}
+@media (max-width: 860px) {
+  .inventory-heading-row { flex-wrap: wrap; gap: 8px; }
+  .architecture-plot { padding-bottom: 4px; }
+  .architecture-columns { grid-template-columns: minmax(0,1fr); gap: 42px; }
+  .architecture-sources { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+  .architecture-sources .architecture-stage { grid-column: 1/-1; margin: 0; }
+  .architecture-source { margin: 0; }
+  .architecture-assembler, .architecture-payload { margin-top: 0; }
+  .architecture-local-note { margin: 12px 0 0; }
+  .architecture-model { margin-bottom: 0; }
+  .architecture-feedback-mobile { display: block; margin: 16px 0 10px; font-size: 12px; color: var(--fg-muted); }
+  .architecture-auxiliary { flex-wrap: wrap; gap: 8px 18px; }
+  .inventory-list-layout { display: block; }
+  .inventory-side-nav { position: static; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-height: none; gap: 0 14px; margin-bottom: 28px; overflow: visible; }
+  .inventory-side-nav .inventory-overview-link { grid-column: 1/-1; margin-bottom: 0; }
+  .inventory-nav-project + .inventory-nav-project { border-top: 0; margin: 0; padding: 0; }
+  .inventory-side-nav .inventory-nav-heading { margin-top: 12px; }
+  .inventory-side-nav a { min-height: 34px; }
+}
+@media (max-width: 540px) {
+  .input-inventory { padding: 28px 18px 46px; }
+  .inventory-intro h1 { font-size: 29px; }
+  .inventory-intro { margin-bottom: 28px; }
+  .inventory-lead { font-size: 14px; }
+  .inventory-baselines { gap: 8px 18px; }
+  .inventory-view-links { gap: 8px 18px; font-size: 12px; }
+  .inventory-heading-row h2, .inventory-comparison h2 { font-size: 22px; }
+  .architecture-sources { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .architecture-source { padding: 9px 0 11px 13px; }
+  .architecture-auxiliary { flex-direction: column; }
+  .architecture-auxiliary a { display: inline-block; min-height: 36px; padding: 4px 0; }
+  .inventory-comparison table { font-size: 12px; }
+  .inventory-comparison table th, .inventory-comparison table td { padding: 10px 8px; }
+  .inventory-comparison tbody th { width: 20%; }
+  .inventory-comparison td { width: 40%; }
+  .inventory-comparison thead th { white-space: normal; }
+  .inventory-side-nav a { min-height: 40px; }
+  .inventory-topic h4 { font-size: 17px; }
+  .inventory-item-content { grid-template-columns: minmax(0,1fr); gap: 7px; }
+  .inventory-items > li { padding-right: 0; padding-top: 15px; padding-bottom: 15px; }
+  .inventory-item-name { max-width: calc(100% - 55px); }
+  .inventory-evidence summary { top: 13px; min-height: 34px; padding-top: 2px; }
+  .inventory-description { padding-right: 3px; font-size: 14px; }
+  .inventory-source-links a { font-size: 11px; }
+}
+@media print {
+  .input-inventory { max-width: none; padding: 0; }
+  .inventory-intro h1 { font-size: 26pt; }
+  .inventory-view-links, .inventory-side-nav, .inventory-back-link, .inventory-evidence summary { display: none; }
+  .inventory-intro { margin-bottom: 20px; }
+  .source-architecture { break-inside: avoid; }
+  .architecture-columns { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr); gap: 28px; }
+  .architecture-sources { display: block; }
+  .architecture-source { margin-bottom: 8px; padding-top: 6px; padding-bottom: 6px; }
+  .architecture-source h4, .architecture-payload-part strong { font-size: 10px; }
+  .architecture-stage { font-size: 10px; }
+  .architecture-assembler { padding: 8px 10px; margin-top: auto; }
+  .architecture-assembler li { margin: 7px 0; }
+  .architecture-assembler li > a, .architecture-assembler li span, .architecture-source p, .architecture-payload-part span, .architecture-local-note { font-size: 9px; }
+  .architecture-payload { margin-top: auto; }
+  .architecture-payload-part { padding: 8px 10px; }
+  .architecture-model { margin-bottom: auto; }
+  .architecture-model span { font-size: 8px; }
+  .architecture-feedback-mobile { display: none; }
+  .architecture-plot { padding-bottom: 60px; }
+  .architecture-edge-label { font-size: 9px; }
+  .inventory-list-layout { display: block; }
+  .inventory-list-heading, .inventory-project + .inventory-project { break-before: page; }
+  .inventory-topic h4, .inventory-cluster-title { break-after: avoid; }
+  .inventory-items > li { break-inside: avoid; padding-right: 0; }
+  .inventory-item-content { grid-template-columns: minmax(0,.95fr) minmax(0,1.15fr); }
+  .inventory-item-name { max-width: none; }
+  .inventory-description { font-size: 10pt; }
+  .inventory-evidence[open] .inventory-evidence-body { break-inside: avoid; }
+  .inventory-comparison table a { color: var(--fg); text-decoration: none; }
+}

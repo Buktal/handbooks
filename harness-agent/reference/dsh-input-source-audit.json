@@ -1,0 +1,2663 @@
+{
+  "repo": "Deepseek-Harness",
+  "root": "D:/GitHub/Deepseek-Harness",
+  "commit": "86a402200d95fecef4529d969836f1fe13c6cb0d",
+  "status": "clean",
+  "scope": "本地当前源码；非测试 src 扩展点、模型调用及提供者出站投影；可选/实验插件按启用条件列出，不代表默认加载。",
+  "groups": [
+    {
+      "id": "assembly",
+      "name": "PromptAssembly / 组装调用链",
+      "description": "输入注册表四块和请求准入路径，属于组装机制，不是四条系统消息。",
+      "items": [
+        {
+          "name": "sections",
+          "description": "有序系统提示段。",
+          "location": "PromptAssembly",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 124,
+              "symbol": "export interface PromptAssembly"
+            }
+          ]
+        },
+        {
+          "name": "contexts",
+          "description": "独立动态运行事实，输出为 user-role 快照。",
+          "location": "PromptAssembly",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 124,
+              "symbol": "export interface PromptAssembly"
+            }
+          ]
+        },
+        {
+          "name": "tools",
+          "description": "当前作用域可见的工具定义。",
+          "location": "PromptAssembly",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 124,
+              "symbol": "export interface PromptAssembly"
+            }
+          ]
+        },
+        {
+          "name": "variables",
+          "description": "用于 {{variable}} 插值的变量表。",
+          "location": "PromptAssembly",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 124,
+              "symbol": "export interface PromptAssembly"
+            }
+          ]
+        },
+        {
+          "name": "SystemPrompt.assemble",
+          "description": "合并 global/scope 注册、排序并执行 waterfall。",
+          "location": "组装机制",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 614,
+              "symbol": "async assemble("
+            }
+          ]
+        },
+        {
+          "name": "system-prompt/assemble",
+          "description": "插件可调整最终 assembly；complete section 最终重新强制生效。",
+          "location": "组装机制",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 31,
+              "symbol": "'system-prompt/assemble'"
+            }
+          ]
+        },
+        {
+          "name": "renderPrompt",
+          "description": "插值并以空行连接非空 sections。",
+          "location": "组装机制",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 290,
+              "symbol": "export function renderPrompt"
+            }
+          ]
+        },
+        {
+          "name": "renderContextSections / joinContextSections",
+          "description": "命名事实渲染为 supersedes 语义的运行快照。",
+          "location": "组装机制",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 314,
+              "symbol": "export function joinContextSections"
+            }
+          ]
+        },
+        {
+          "name": "agent/pre-step",
+          "description": "插件改写或拒绝当步输入。",
+          "location": "组装机制",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/agent-loop/src/agent.ts",
+              "line": 275,
+              "symbol": "'agent/pre-step'"
+            }
+          ]
+        },
+        {
+          "name": "agent/request / prepareCall",
+          "description": "解析路由和参数、固定 adapter 及真实模型能力。",
+          "location": "组装机制",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/agent-loop/src/agent.ts",
+              "line": 564,
+              "symbol": "private async prepareRequest"
+            }
+          ]
+        },
+        {
+          "name": "refreshContext",
+          "description": "重试前刷新已接受运行事实；不重新执行 sections/tools assembly。",
+          "location": "组装机制",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 582,
+              "symbol": "refreshContext(assembly"
+            }
+          ]
+        },
+        {
+          "name": "SystemPromptProjection.project",
+          "description": "据 in-history/series 状态追加或替换系统消息。",
+          "location": "组装机制",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/agent-loop/src/runtime-context.ts",
+              "line": 88,
+              "symbol": "project(rendered:"
+            }
+          ]
+        },
+        {
+          "name": "Session.deriveMessages",
+          "description": "由当前 session surface 和纯消息投影派生完整历史。",
+          "location": "组装机制",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/session/src/index.ts",
+              "line": 984,
+              "symbol": "deriveMessages():"
+            }
+          ]
+        },
+        {
+          "name": "buildRequest",
+          "description": "冻结 header、messages、tools、toolHistory，再发送。",
+          "location": "组装机制",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/agent-loop/src/agent.ts",
+              "line": 616,
+              "symbol": "private buildRequest("
+            }
+          ]
+        },
+        {
+          "name": "complete / suppressRuntimeContext",
+          "description": "complete persona 能取代其他 sections，且可关闭可选 runtime context；required context 保留。",
+          "location": "组装机制",
+          "condition": "配置 complete 或 includeRuntimeContext=false",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 653,
+              "symbol": "const completeSections ="
+            }
+          ]
+        },
+        {
+          "name": "tools/pre-execute / tools/post-execute",
+          "description": "Cordis 插件可阻止执行、改写反馈并附加下一轮 context。",
+          "location": "执行机制 / 结果回填",
+          "condition": "相应 listener 已注册",
+          "sources": [
+            {
+              "path": "packages/core/tools/src/index.ts",
+              "line": 154,
+              "symbol": "'tools/pre-execute'"
+            }
+          ]
+        },
+        {
+          "name": "registerMessageProjection / imageOffloadProjection",
+          "description": "纯消息投影重放 image/offload 决策；不直接修改原始日志。",
+          "location": "历史投影",
+          "condition": "插件挂载并触发图像预算/上下文失败",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-image-offload/src/index.ts",
+              "line": 26,
+              "symbol": "ctx.sessions.registerMessageProjection(imageOffloadProjection)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system_sections",
+      "name": "SystemPrompt.section / 系统提示注册名",
+      "description": "下列为真实 name；同名 global/scoped 覆盖项合并列来源，槽位枚举另列，不视为默认启用。",
+      "items": [
+        {
+          "name": "ui:deliverable-file-references",
+          "description": "交付物文件引用格式。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/client/ui-deliverables/src/index.ts",
+              "line": 31,
+              "symbol": "systemPrompt.section({\n    name: 'ui:deliverable-file-references'"
+            }
+          ]
+        },
+        {
+          "name": "context:file-reference",
+          "description": "本地文件引用与 read 使用说明。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/context/file-reference-local/src/index.ts",
+              "line": 71,
+              "symbol": "systemPrompt.section({\n          name: 'context:file-reference'"
+            }
+          ]
+        },
+        {
+          "name": "harness:source",
+          "description": "解释本地 Harness 源码位置的固定指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/context/harness-dev-context/src/index.ts",
+              "line": 141,
+              "symbol": "systemPrompt.section({\n    name: HARNESS_SOURCE"
+            }
+          ]
+        },
+        {
+          "name": "app:web-surface",
+          "description": "解释当前网页界面指代的固定指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/context/harness-dev-context/src/index.ts",
+              "line": 153,
+              "symbol": "systemPrompt.section({\n    name: WEB_SURFACE"
+            }
+          ]
+        },
+        {
+          "name": "harness:identity",
+          "description": "Harness 身份开场。",
+          "location": "messages[].role=system",
+          "condition": "includeHarnessIdentity=true 且未被 complete persona 覆盖",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 450,
+              "symbol": "this.section({\n        name: 'harness:identity'"
+            }
+          ]
+        },
+        {
+          "name": "deployment:persona-prefix",
+          "description": "部署或 preset 的角色前缀；可 complete 替换整份系统提示。",
+          "location": "messages[].role=system",
+          "condition": "配置文本非空；scoped 同名覆盖 global",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 456,
+              "symbol": "this.section({\n      name: PERSONA_PREFIX_SECTION"
+            },
+            {
+              "path": "packages/preset/persona/src/index.ts",
+              "line": 63,
+              "symbol": "systemPrompt.section({\n    name: PERSONA_PREFIX_SECTION"
+            },
+            {
+              "path": "packages/subagent/subagent/src/child-agent.ts",
+              "line": 211,
+              "symbol": "systemPrompt.section({\n      name: 'deployment:persona-prefix'"
+            }
+          ]
+        },
+        {
+          "name": "deployment:persona-suffix",
+          "description": "部署或 preset 的角色后缀。",
+          "location": "messages[].role=system",
+          "condition": "配置文本非空；scoped 同名覆盖 global",
+          "sources": [
+            {
+              "path": "packages/core/system-prompt/src/index.ts",
+              "line": 462,
+              "symbol": "this.section({\n      name: PERSONA_SUFFIX_SECTION"
+            },
+            {
+              "path": "packages/preset/persona/src/index.ts",
+              "line": 69,
+              "symbol": "systemPrompt.section({\n    name: PERSONA_SUFFIX_SECTION"
+            }
+          ]
+        },
+        {
+          "name": "browser-use:stagehand-native",
+          "description": "实验浏览器操作指导。",
+          "location": "messages[].role=system",
+          "condition": "实验插件显式挂载，且贡献文本非空",
+          "sources": [
+            {
+              "path": "packages/experimental/browser-use-stagehand-native/src/index.ts",
+              "line": 191,
+              "symbol": "systemPrompt.section({ name: 'browser-use:stagehand-native'"
+            }
+          ]
+        },
+        {
+          "name": "computer-use:cua-driver-native",
+          "description": "实验原生电脑操作指导。",
+          "location": "messages[].role=system",
+          "condition": "实验插件显式挂载，且贡献文本非空",
+          "sources": [
+            {
+              "path": "packages/experimental/computer-use-cua-driver-native/src/index.ts",
+              "line": 132,
+              "symbol": "systemPrompt.section({\n      name: 'computer-use:cua-driver-native'"
+            }
+          ]
+        },
+        {
+          "name": "computer-use:dsh-cua",
+          "description": "实验 CUA 电脑操作指导。",
+          "location": "messages[].role=system",
+          "condition": "实验插件显式挂载，且贡献文本非空",
+          "sources": [
+            {
+              "path": "packages/experimental/cua/src/index.ts",
+              "line": 323,
+              "symbol": "systemPrompt.section({\n      name: 'computer-use:dsh-cua'"
+            }
+          ]
+        },
+        {
+          "name": "team:policy",
+          "description": "实验团队协作策略。",
+          "location": "messages[].role=system",
+          "condition": "实验插件显式挂载，且贡献文本非空",
+          "sources": [
+            {
+              "path": "packages/experimental/tool-agent-team/src/index.ts",
+              "line": 173,
+              "symbol": "systemPrompt.section({\n      name: 'team:policy'"
+            }
+          ]
+        },
+        {
+          "name": "tool:ralph",
+          "description": "ralph 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "实验插件显式挂载，且贡献文本非空",
+          "sources": [
+            {
+              "path": "packages/experimental/tool-ralph/src/index.ts",
+              "line": 405,
+              "symbol": "systemPrompt.section({\n    name: 'tool:ralph'"
+            }
+          ]
+        },
+        {
+          "name": "tool:session-query",
+          "description": "session-query 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "实验插件显式挂载，且贡献文本非空",
+          "sources": [
+            {
+              "path": "packages/experimental/tool-session-query/src/index.ts",
+              "line": 59,
+              "symbol": "systemPrompt.section({\n    name: 'tool:session-query'"
+            }
+          ]
+        },
+        {
+          "name": "tool:pty",
+          "description": "pty 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "实验插件显式挂载，且贡献文本非空",
+          "sources": [
+            {
+              "path": "packages/experimental/tool-terminal/src/index.ts",
+              "line": 159,
+              "symbol": "systemPrompt.section({\n    name: 'tool:pty'"
+            }
+          ]
+        },
+        {
+          "name": "tool:edit",
+          "description": "edit 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/fs/tool-fs/src/edit.ts",
+              "line": 77,
+              "symbol": "systemPrompt.section({\n    name: 'tool:edit'"
+            }
+          ]
+        },
+        {
+          "name": "tool:read",
+          "description": "read 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/fs/tool-fs/src/read.ts",
+              "line": 69,
+              "symbol": "systemPrompt.section({\n    name: 'tool:read'"
+            }
+          ]
+        },
+        {
+          "name": "tool:write",
+          "description": "write 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/fs/tool-fs/src/write.ts",
+              "line": 63,
+              "symbol": "systemPrompt.section({\n    name: 'tool:write'"
+            }
+          ]
+        },
+        {
+          "name": "tool:glob",
+          "description": "glob 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/fs/tool-fs-search/src/glob.ts",
+              "line": 297,
+              "symbol": "systemPrompt.section({\n    name: 'tool:glob'"
+            }
+          ]
+        },
+        {
+          "name": "tool:grep",
+          "description": "grep 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/fs/tool-fs-search/src/grep.ts",
+              "line": 275,
+              "symbol": "systemPrompt.section({\n    name: 'tool:grep'"
+            }
+          ]
+        },
+        {
+          "name": "tool:goal",
+          "description": "goal 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/goal/tool-goal/src/index.ts",
+              "line": 189,
+              "symbol": "systemPrompt.section({\n    name: 'tool:goal'"
+            }
+          ]
+        },
+        {
+          "name": "tool:jobs",
+          "description": "jobs 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/jobs/tool-jobs/src/index.ts",
+              "line": 251,
+              "symbol": "systemPrompt.section({\n    name: 'tool:jobs'"
+            }
+          ]
+        },
+        {
+          "name": "tool:lsp",
+          "description": "lsp 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/lsp/tool-lsp/src/index.ts",
+              "line": 102,
+              "symbol": "systemPrompt.section({\n    name: 'tool:lsp'"
+            }
+          ]
+        },
+        {
+          "name": "mcp:${server}",
+          "description": "MCP 服务器提供的已归因 instructions。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/mcp/mcp-client/src/server-context.ts",
+              "line": 33,
+              "symbol": "systemPrompt.section({\n      name: `mcp:${server}`"
+            }
+          ]
+        },
+        {
+          "name": "mcp-resource-servers",
+          "description": "可用 MCP resource server 名称目录。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/mcp/mcp-resources/src/index.ts",
+              "line": 60,
+              "symbol": "systemPrompt.section({\n        name: 'mcp-resource-servers'"
+            }
+          ]
+        },
+        {
+          "name": "plan:policy",
+          "description": "计划模式的操作策略。",
+          "location": "messages[].role=system",
+          "condition": "plan-mode 已挂载且当前会话计划模式开启",
+          "sources": [
+            {
+              "path": "packages/plan/plan-mode/src/index.ts",
+              "line": 216,
+              "symbol": "systemPrompt.section({\n      name: 'plan:policy'"
+            }
+          ]
+        },
+        {
+          "name": "tool:bash",
+          "description": "bash 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/shell/tool-bash/src/index.ts",
+              "line": 251,
+              "symbol": "systemPrompt.section({\n    name: 'tool:bash'"
+            }
+          ]
+        },
+        {
+          "name": "tool:pwsh",
+          "description": "pwsh 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/shell/tool-pwsh/src/index.ts",
+              "line": 266,
+              "symbol": "systemPrompt.section({\n    name: 'tool:pwsh'"
+            }
+          ]
+        },
+        {
+          "name": "tool:structured_output",
+          "description": "要求子智能体通过工具提交最终结构化结果。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent/src/structured.ts",
+              "line": 109,
+              "symbol": "systemPrompt.section({\n    name: `tool:${STRUCTURED_OUTPUT_TOOL}`"
+            }
+          ]
+        },
+        {
+          "name": "tool:${toolName} [subagent]",
+          "description": "可见子智能体工具的并行委派指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/subagent/tool-subagent/src/index.ts",
+              "line": 368,
+              "symbol": "systemPrompt.section({\n      name: `tool:${toolName}`"
+            }
+          ]
+        },
+        {
+          "name": "tool:web_fetch",
+          "description": "web_fetch 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/web/tool-web/src/fetch.ts",
+              "line": 448,
+              "symbol": "systemPrompt.section({\n    name: 'tool:web_fetch'"
+            }
+          ]
+        },
+        {
+          "name": "tool:web_search",
+          "description": "web_search 工具使用指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/web/tool-web/src/search.ts",
+              "line": 315,
+              "symbol": "systemPrompt.section({\n    name: 'tool:web_search'"
+            }
+          ]
+        },
+        {
+          "name": "tool:${toolName} [workflow]",
+          "description": "用户显式要求 workflow 时的多代理编排指导。",
+          "location": "messages[].role=system",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/workflow/tool-workflow/src/index.ts",
+              "line": 326,
+              "symbol": "systemPrompt.section({\n    name: `tool:${toolName}`"
+            }
+          ]
+        },
+        {
+          "name": "tools:ptc-only",
+          "description": "明确 PTC 只能直接调用 run_code。",
+          "location": "messages[].role=system",
+          "condition": "effective mode=ptc",
+          "sources": [
+            {
+              "path": "packages/core/tools/src/index.ts",
+              "line": 881,
+              "symbol": "name: 'tools:ptc-only'"
+            }
+          ]
+        },
+        {
+          "name": "tools:sdk",
+          "description": "按可见工具生成的 PTC 编程 SDK。",
+          "location": "messages[].role=system",
+          "condition": "effective mode=ptc；必须有 PTC runtime",
+          "sources": [
+            {
+              "path": "packages/core/tools/src/index.ts",
+              "line": 901,
+              "symbol": "name: 'tools:sdk'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runtime_contexts",
+      "name": "SystemPrompt.context / 运行快照注册名",
+      "description": "运行事实进入 user/message，避免把进程路径和策略状态写进缓存系统前缀。",
+      "items": [
+        {
+          "name": "harness:source",
+          "description": "当前 Harness 源码的本地绝对路径。",
+          "location": "messages[].role=user / runtime-context",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/context/harness-dev-context/src/index.ts",
+              "line": 147,
+              "symbol": "systemPrompt.context({\n    name: HARNESS_SOURCE"
+            }
+          ]
+        },
+        {
+          "name": "app:web-surface",
+          "description": "当前 Web GUI 的真实 URL。",
+          "location": "messages[].role=user / runtime-context",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/context/harness-dev-context/src/index.ts",
+              "line": 159,
+              "symbol": "systemPrompt.context({\n    name: WEB_SURFACE"
+            }
+          ]
+        },
+        {
+          "name": "team:identity",
+          "description": "团队角色与成员身份；required。",
+          "location": "messages[].role=user / runtime-context",
+          "condition": "实验插件显式挂载，且贡献文本非空",
+          "sources": [
+            {
+              "path": "packages/experimental/tool-agent-team/src/index.ts",
+              "line": 178,
+              "symbol": "systemPrompt.context({\n      name: 'team:identity'"
+            }
+          ]
+        },
+        {
+          "name": "approval:policy",
+          "description": "审批策略快照。",
+          "location": "messages[].role=user / runtime-context",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/interaction/user-approval/src/index.ts",
+              "line": 163,
+              "symbol": "systemPrompt.context({\n        name: 'approval:policy'"
+            }
+          ]
+        },
+        {
+          "name": "sandbox:policy",
+          "description": "沙箱访问范围快照。",
+          "location": "messages[].role=user / runtime-context",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/sandbox/sandbox-policy/src/index.ts",
+              "line": 142,
+              "symbol": "systemPrompt.context({\n        name: 'sandbox:policy'"
+            }
+          ]
+        },
+        {
+          "name": "working-directory:current",
+          "description": "当前工作目录快照；required。",
+          "location": "messages[].role=user / runtime-context",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/session/working-directory/src/index.ts",
+              "line": 90,
+              "symbol": "systemPrompt.context({\n      name: 'working-directory:current'"
+            }
+          ]
+        },
+        {
+          "name": "subagent:delegation",
+          "description": "子任务权限已冻结且不可扩张的说明。",
+          "location": "messages[].role=user / runtime-context",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent/src/child-agent.ts",
+              "line": 205,
+              "symbol": "systemPrompt.context({\n    name: 'subagent:delegation'"
+            }
+          ]
+        },
+        {
+          "name": "tool:${toolName}:depth",
+          "description": "递归已达上限时告知禁止继续委派。",
+          "location": "messages[].role=user / runtime-context",
+          "condition": "所属插件已挂载、当前 scope 可见且渲染文本非空",
+          "sources": [
+            {
+              "path": "packages/subagent/tool-subagent/src/index.ts",
+              "line": 382,
+              "symbol": "systemPrompt.context({\n      name: `tool:${toolName}:depth`"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prompt_variables",
+      "name": "SystemPrompt.variable / 模板变量",
+      "description": "变量只有被文本模板引用才变成提示文字。",
+      "items": [
+        {
+          "name": "provider",
+          "description": "当前 agent 的模型路由变量；model-selection waterfall 可覆盖。",
+          "location": "PromptAssembly.variables → {{provider}}",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/agent-loop/src/index.ts",
+              "line": 389,
+              "symbol": "systemPrompt.variable('provider'"
+            }
+          ]
+        },
+        {
+          "name": "model",
+          "description": "当前 agent 的模型路由变量；model-selection waterfall 可覆盖。",
+          "location": "PromptAssembly.variables → {{model}}",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/core/agent-loop/src/index.ts",
+              "line": 390,
+              "symbol": "systemPrompt.variable('model'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tool_surface",
+      "name": "ToolSchema / 工具定义与结果",
+      "description": "内部执行定义与真正模型输入分开；PTC 与 native 分支不混列为同时发送。",
+      "items": [
+        {
+          "name": "name",
+          "description": "工具名称。",
+          "location": "tools[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 109,
+              "symbol": "  name: string"
+            }
+          ]
+        },
+        {
+          "name": "description",
+          "description": "工具说明。",
+          "location": "tools[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 499,
+              "symbol": "  description: string"
+            }
+          ]
+        },
+        {
+          "name": "parameters",
+          "description": "参数 JSON Schema。",
+          "location": "tools[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 501,
+              "symbol": "  parameters: Record<string, unknown>"
+            }
+          ]
+        },
+        {
+          "name": "deferLoading",
+          "description": "按提供者能力延迟加载的声明。",
+          "location": "tools[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 497,
+              "symbol": "  deferLoading?: true"
+            }
+          ]
+        },
+        {
+          "name": "native",
+          "description": "以当前可见工具原生 schema 发送。",
+          "location": "tools[]",
+          "condition": "mode=native",
+          "sources": [
+            {
+              "path": "packages/core/tools/src/index.ts",
+              "line": 1019,
+              "symbol": "private wireSchemas"
+            }
+          ]
+        },
+        {
+          "name": "run_code",
+          "description": "PTC 唯一出站原生工具。",
+          "location": "tools[]",
+          "condition": "mode=ptc",
+          "sources": [
+            {
+              "path": "packages/core/tools/src/ptc.ts",
+              "line": 325,
+              "symbol": "name: RUN_CODE_NAME"
+            }
+          ]
+        },
+        {
+          "name": "output.schema",
+          "description": "工具结果结构供验证与 SDK 生成；不是原生工具的输出 schema 请求字段。",
+          "location": "内部 / PTC SDK",
+          "condition": "已注册工具",
+          "sources": [
+            {
+              "path": "packages/core/tools/src/index.ts",
+              "line": 1277,
+              "symbol": "const output = snapshotJsonValue(definition.output.schema)"
+            },
+            {
+              "path": "packages/core/tools/src/index.ts",
+              "line": 1290,
+              "symbol": "private schemaOf"
+            }
+          ]
+        },
+        {
+          "name": "output.render",
+          "description": "将结果 value 投影成模型能看到的 content blocks。",
+          "location": "tool/message.content",
+          "condition": "工具执行结束",
+          "sources": [
+            {
+              "path": "packages/core/tools/src/index.ts",
+              "line": 1847,
+              "symbol": "rendered = tool.output.render"
+            }
+          ]
+        },
+        {
+          "name": "projectContent / finalizeContent",
+          "description": "政策处理前后进行最终模型内容投影。",
+          "location": "tool/message.content",
+          "condition": "工具定义提供对应钩子",
+          "sources": [
+            {
+              "path": "packages/core/tools/src/index.ts",
+              "line": 247,
+              "symbol": "projectContent?"
+            }
+          ]
+        },
+        {
+          "name": "additionalContexts / deferContext",
+          "description": "工具执行附加 user 上下文进入后续请求。",
+          "location": "user/message",
+          "condition": "流水线返回附加上下文",
+          "sources": [
+            {
+              "path": "packages/core/tools/src/index.ts",
+              "line": 432,
+              "symbol": "additionalContexts"
+            }
+          ]
+        },
+        {
+          "name": "spill-policy",
+          "description": "超长结果写外存，仅保留片段和读取位置。",
+          "location": "tool/message.content / user/message",
+          "condition": "插件挂载且结果超预算",
+          "sources": [
+            {
+              "path": "packages/spill/spill-policy/src/index.ts",
+              "line": 133,
+              "symbol": "ctx.on('tools/post-execute'"
+            }
+          ]
+        },
+        {
+          "name": "toolCallId / isError",
+          "description": "结果关联调用，并标识错误。",
+          "location": "tool/message",
+          "condition": "工具返回",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/message.ts",
+              "line": 173,
+              "symbol": "export interface ToolResultMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "messages",
+      "name": "Message / 消息与内容块",
+      "description": "真实角色/块词汇；source 元数据不等于自动投进模型的文字。",
+      "items": [
+        {
+          "name": "system",
+          "description": "有效系统提示；支持时可追加后续更新。",
+          "location": "messages[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/message.ts",
+              "line": 151,
+              "symbol": "export interface SystemMessage"
+            }
+          ]
+        },
+        {
+          "name": "developer",
+          "description": "工具增删通知的内部消息角色。",
+          "location": "messages[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/message.ts",
+              "line": 157,
+              "symbol": "export interface DeveloperMessage"
+            }
+          ]
+        },
+        {
+          "name": "user",
+          "description": "直接用户输入及各 producer 附加上下文。",
+          "location": "messages[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/message.ts",
+              "line": 162,
+              "symbol": "export interface UserMessage"
+            }
+          ]
+        },
+        {
+          "name": "assistant",
+          "description": "历史模型回复与工具请求。",
+          "location": "messages[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/message.ts",
+              "line": 167,
+              "symbol": "export interface AssistantMessage"
+            }
+          ]
+        },
+        {
+          "name": "tool",
+          "description": "执行结果，关联 toolCallId。",
+          "location": "messages[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/message.ts",
+              "line": 173,
+              "symbol": "export interface ToolResultMessage"
+            }
+          ]
+        },
+        {
+          "name": "TextBlock",
+          "description": "文本正文。",
+          "location": "messages[].content[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 62,
+              "symbol": "export interface TextBlock"
+            }
+          ]
+        },
+        {
+          "name": "ReasoningBlock",
+          "description": "历史推理块；是否重放由 adapter 决定。",
+          "location": "messages[].content[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 68,
+              "symbol": "export interface ReasoningBlock"
+            }
+          ]
+        },
+        {
+          "name": "ImageBlock",
+          "description": "图像附件；按模型能力发送图像或占位文字。",
+          "location": "messages[].content[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 79,
+              "symbol": "export interface ImageBlock"
+            }
+          ]
+        },
+        {
+          "name": "FileBlock",
+          "description": "文件附件；始终转换为包含名称、大小、只读路径的文字 handle。",
+          "location": "messages[].content[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 98,
+              "symbol": "export interface FileBlock"
+            }
+          ]
+        },
+        {
+          "name": "ToolCallBlock",
+          "description": "工具调用的 id、name 和原始 arguments JSON。",
+          "location": "messages[].content[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 105,
+              "symbol": "export interface ToolCallBlock"
+            }
+          ]
+        },
+        {
+          "name": "ToolAdditionBlock",
+          "description": "根据历史 request header 激活新增工具。",
+          "location": "messages[].content[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 115,
+              "symbol": "export interface ToolAdditionBlock"
+            }
+          ]
+        },
+        {
+          "name": "ToolRemovalBlock",
+          "description": "撤销已存在的工具。",
+          "location": "messages[].content[]",
+          "condition": "所属插件已挂载且当前 agent scope 可见",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 127,
+              "symbol": "export interface ToolRemovalBlock"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "injected_context",
+      "name": "MessageSource / 动态上下文产生器",
+      "description": "以下为实际生产者，不是通用 system_reminder 注册枚举；多数是 user-role，包装由生产者自己决定。",
+      "items": [
+        {
+          "name": "runtime-context",
+          "description": "运行事实整体快照。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/core/agent-loop/src/runtime-context.ts",
+              "line": 15,
+              "symbol": "kind: 'runtime-context'"
+            }
+          ]
+        },
+        {
+          "name": "agent-instructions",
+          "description": "用户全局、项目与嵌套目录规则；基线、增改删与 local overlay。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/context/agent-instructions/src/state.ts",
+              "line": 41,
+              "symbol": "kind: 'agent-instructions'"
+            }
+          ]
+        },
+        {
+          "name": "skill-catalog",
+          "description": "可用技能摘要目录，变化后全量替换。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/skill/tool-skill/src/index.ts",
+              "line": 36,
+              "symbol": "kind: 'skill-catalog'"
+            }
+          ]
+        },
+        {
+          "name": "skill-invocation",
+          "description": "显式 /技能名 加载的完整指令正文。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/skill/tool-skill/src/index.ts",
+              "line": 198,
+              "symbol": "kind: 'skill-invocation'"
+            }
+          ]
+        },
+        {
+          "name": "time-context",
+          "description": "带时区时间，按间隔刷新。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/context/time-context/src/index.ts",
+              "line": 185,
+              "symbol": "ctx.on('agent/pre-step'"
+            }
+          ]
+        },
+        {
+          "name": "tmux-context",
+          "description": "当前终端 tmux 位置变化快照。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/context/tmux-context/src/index.ts",
+              "line": 246,
+              "symbol": "ctx.on('agent/pre-step'"
+            }
+          ]
+        },
+        {
+          "name": "session-reference",
+          "description": "引用其他会话的有界快照，紧随引用者消息。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/context/session-reference/src/index.ts",
+              "line": 371,
+              "symbol": "const additionalContext:"
+            }
+          ]
+        },
+        {
+          "name": "working-directory",
+          "description": "工作目录变更通知。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/session/working-directory/src/index.ts",
+              "line": 202,
+              "symbol": "agent.inject(notice)"
+            }
+          ]
+        },
+        {
+          "name": "model-selection",
+          "description": "模型切换说明，effort-only 变更不发。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/core/agent/src/model-selection.ts",
+              "line": 47,
+              "symbol": "function modelSwitchNotice"
+            }
+          ]
+        },
+        {
+          "name": "plan-mode",
+          "description": "计划模式进出状态说明。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/plan/plan-mode/src/index.ts",
+              "line": 443,
+              "symbol": "agent.inject(narration)"
+            }
+          ]
+        },
+        {
+          "name": "goal",
+          "description": "目标的下一轮续跑输入。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/goal/goal-round-driver/src/index.ts",
+              "line": 191,
+              "symbol": "renderGoalRoundPrompt(goal, round)"
+            }
+          ]
+        },
+        {
+          "name": "tool-goal",
+          "description": "目标完成或阻塞后的一轮收尾说明。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/goal/tool-goal/src/index.ts",
+              "line": 320,
+              "symbol": "exec.deferContext(createUserMessage"
+            }
+          ]
+        },
+        {
+          "name": "schedule",
+          "description": "计划任务到期或周期批次提醒。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/schedule/schedule/src/runtime.ts",
+              "line": 120,
+              "symbol": "source: { kind: 'schedule' }"
+            }
+          ]
+        },
+        {
+          "name": "tool-jobs",
+          "description": "后台作业完成提醒；busy 注入，idle 按配置唤醒。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/jobs/tool-jobs/src/index.ts",
+              "line": 308,
+              "symbol": "owner.inject(message)"
+            }
+          ]
+        },
+        {
+          "name": "repeat-tool-reminder",
+          "description": "连续重复工具调用的纠偏提醒。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/guard/repeat-tool-reminder/src/index.ts",
+              "line": 210,
+              "symbol": "return createUserMessage"
+            }
+          ]
+        },
+        {
+          "name": "user-approval",
+          "description": "审批策略或状态相关通知。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/interaction/user-approval/src/index.ts",
+              "line": 188,
+              "symbol": "agent.inject(createUserMessage"
+            }
+          ]
+        },
+        {
+          "name": "user-question-reply",
+          "description": "延迟回答问询后送回消息。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/interaction/user-questions/src/types.ts",
+              "line": 117,
+              "symbol": "'user-question-reply':"
+            }
+          ]
+        },
+        {
+          "name": "agent-message",
+          "description": "相邻 Agent 之间主动发送的消息。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent/src/continuation-messages.ts",
+              "line": 61,
+              "symbol": "export function createAgentMessage"
+            }
+          ]
+        },
+        {
+          "name": "subagent-settled",
+          "description": "子任务终止状态及其最终文本通知。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent/src/continuation-messages.ts",
+              "line": 138,
+              "symbol": "export function createSettlementMessage"
+            }
+          ]
+        },
+        {
+          "name": "ptc-mode",
+          "description": "PTC 中被提升到外层的图像/上下文。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/core/tools/src/ptc.ts",
+              "line": 634,
+              "symbol": "source: { kind: 'ptc-mode' }"
+            }
+          ]
+        },
+        {
+          "name": "cordis-host-runner",
+          "description": "动态插件安装/运行等结果反馈。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "对应插件已挂载且状态/事件触发",
+          "sources": [
+            {
+              "path": "packages/extensions/cordis-host-runner/src/index.ts",
+              "line": 1169,
+              "symbol": "agent.inject(createUserMessage"
+            }
+          ]
+        },
+        {
+          "name": "hooks-claude-code",
+          "description": "实验 Claude Code hook bridge 的 additional context / steer。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "实验插件显式启用且事件触发",
+          "sources": [
+            {
+              "path": "packages/experimental/hooks-claude-code/src/index.ts",
+              "line": 214,
+              "symbol": "if (context) agent.inject(context)"
+            }
+          ]
+        },
+        {
+          "name": "hooks-codex",
+          "description": "实验 Codex hook bridge 的 additional context / steer。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "实验插件显式启用且事件触发",
+          "sources": [
+            {
+              "path": "packages/experimental/hooks-codex/src/index.ts",
+              "line": 193,
+              "symbol": "if (context) agent.inject(context)"
+            }
+          ]
+        },
+        {
+          "name": "team-message",
+          "description": "实验团队成员间消息。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "实验插件显式启用且事件触发",
+          "sources": [
+            {
+              "path": "packages/experimental/agent-team/src/types.ts",
+              "line": 139,
+              "symbol": "kind: 'team-message'"
+            }
+          ]
+        },
+        {
+          "name": "webhook",
+          "description": "受信 webhook 规则创建会话并送入输入。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "实验插件显式启用且事件触发",
+          "sources": [
+            {
+              "path": "packages/experimental/webhook/src/session.ts",
+              "line": 153,
+              "symbol": "handle.agent.followup(createUserMessage"
+            }
+          ]
+        },
+        {
+          "name": "claude-code-mods",
+          "description": "实验兼容扩展返回的 additionalContexts。",
+          "location": "user/message / 部分为工具附加上下文",
+          "condition": "实验插件显式启用且事件触发",
+          "sources": [
+            {
+              "path": "packages/experimental/claude-code-mods/src/host-ops.ts",
+              "line": 374,
+              "symbol": "result.additionalContexts"
+            }
+          ]
+        },
+        {
+          "name": "compact-checkpoint",
+          "description": "压缩成功后替代旧历史的摘要消息。",
+          "location": "user/message",
+          "condition": "压缩成功",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction/src/index.ts",
+              "line": 27,
+              "symbol": "'compact-checkpoint':"
+            }
+          ]
+        },
+        {
+          "name": "tool-registry",
+          "description": "工具增删的专用 attribution，不应混入 user 提醒枚举。",
+          "location": "developer/message",
+          "condition": "request tools 发生增删",
+          "sources": [
+            {
+              "path": "packages/core/tools/src/index.ts",
+              "line": 35,
+              "symbol": "'tool-registry':"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project_rules_skills_mcp",
+      "name": "规则、技能、MCP / 具体输入来源",
+      "description": "目录与正文分阶段加载；配置、连接凭证与插件代码本身不自动发送。",
+      "items": [
+        {
+          "name": "AGENTS.md / CLAUDE.md",
+          "description": "项目基础规则候选；同目录按去重与优先级合并。",
+          "location": "user/message",
+          "condition": "规则发现启用",
+          "sources": [
+            {
+              "path": "packages/context/agent-instructions/src/config.ts",
+              "line": 12,
+              "symbol": "DEFAULT_INSTRUCTION_FILE_CANDIDATES"
+            }
+          ]
+        },
+        {
+          "name": "AGENTS.local.md / CLAUDE.local.md",
+          "description": "同目录本地覆盖候选。",
+          "location": "user/message",
+          "condition": "规则发现启用且文件存在",
+          "sources": [
+            {
+              "path": "packages/context/agent-instructions/src/config.ts",
+              "line": 13,
+              "symbol": "DEFAULT_LOCAL_INSTRUCTION_FILE_CANDIDATES"
+            }
+          ]
+        },
+        {
+          "name": "USER_GLOBAL_DIRECTORIES",
+          "description": "Harness home 与 shared agents home 的 AGENTS.md。",
+          "location": "user/message",
+          "condition": "全局文件可读取",
+          "sources": [
+            {
+              "path": "packages/context/agent-instructions/src/render.ts",
+              "line": 114,
+              "symbol": "export const USER_GLOBAL_DIRECTORIES"
+            }
+          ]
+        },
+        {
+          "name": "maxBytes / maxSourceBytes",
+          "description": "规则读取与渲染的字节预算。",
+          "location": "组装机制",
+          "condition": "规则加载开启",
+          "sources": [
+            {
+              "path": "packages/context/agent-instructions/src/config.ts",
+              "line": 18,
+              "symbol": "export interface Config"
+            }
+          ]
+        },
+        {
+          "name": "skill",
+          "description": "按需读取技能正文与 resourceBase，作为工具结果。",
+          "location": "tool/message",
+          "condition": "技能可 model-invoke 且调用 skill",
+          "sources": [
+            {
+              "path": "packages/skill/tool-skill/src/index.ts",
+              "line": 126,
+              "symbol": "renderSkillContent(value)"
+            }
+          ]
+        },
+        {
+          "name": "mcp__${serverName}__${rawName}",
+          "description": "MCP 工具名称、说明、参数 JSON schema。",
+          "location": "tools[]",
+          "condition": "对应 server plugin 已配置连接",
+          "sources": [
+            {
+              "path": "packages/mcp/mcp-client/src/index.ts",
+              "line": 4,
+              "symbol": "mcp__<serverName>__<rawName>"
+            }
+          ]
+        },
+        {
+          "name": "mcp:${server}",
+          "description": "成功连接后服务器 instructions，作为 literal section。",
+          "location": "system/message",
+          "condition": "服务器确实给出 instructions",
+          "sources": [
+            {
+              "path": "packages/mcp/mcp-client/src/server-context.ts",
+              "line": 37,
+              "symbol": "text: () => connection.instructions()"
+            }
+          ]
+        },
+        {
+          "name": "list_mcp_resources",
+          "description": "列出服务器资源，结果作为工具反馈。",
+          "location": "tools[] / tool/message",
+          "condition": "mcpResources 已挂载且该 scope 有 server",
+          "sources": [
+            {
+              "path": "packages/mcp/mcp-resources/src/tools.ts",
+              "line": 34,
+              "symbol": "name: 'list_mcp_resources'"
+            }
+          ]
+        },
+        {
+          "name": "list_mcp_resource_templates",
+          "description": "列出参数化资源 URI 模板。",
+          "location": "tools[] / tool/message",
+          "condition": "mcpResources 已挂载且该 scope 有 server",
+          "sources": [
+            {
+              "path": "packages/mcp/mcp-resources/src/tools.ts",
+              "line": 43,
+              "symbol": "name: 'list_mcp_resource_templates'"
+            }
+          ]
+        },
+        {
+          "name": "read_mcp_resource",
+          "description": "按服务器 URI 读取资源内容。",
+          "location": "tools[] / tool/message",
+          "condition": "mcpResources 已挂载且该 scope 有 server",
+          "sources": [
+            {
+              "path": "packages/mcp/mcp-resources/src/tools.ts",
+              "line": 52,
+              "symbol": "name: 'read_mcp_resource'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subagents",
+      "name": "Subagent / 子请求与协作",
+      "description": "子任务有独立请求；外部 provider 的目标产品私有提示无法从此仓库推导。",
+      "items": [
+        {
+          "name": "subagent-spawn-in-process",
+          "description": "新 session，无父历史 seed，继承或选择独立 composition。",
+          "location": "子 agent 请求",
+          "condition": "选择该 provider",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent-spawn-in-process/src/index.ts",
+              "line": 46,
+              "symbol": "inheritsParentContext = false"
+            }
+          ]
+        },
+        {
+          "name": "subagent-fork-in-process",
+          "description": "复制边界以前的父 session 日志，派生独立子会话。",
+          "location": "子 agent 请求",
+          "condition": "选择该 provider",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent-fork-in-process/src/index.ts",
+              "line": 68,
+              "symbol": "inheritsParentContext = true"
+            }
+          ]
+        },
+        {
+          "name": "applyChildComposition",
+          "description": "加入父 preset 或挂载独立 preset，应用 persona 与工具过滤。",
+          "location": "子 agent sections / tools",
+          "condition": "进程内子任务",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent/src/child-agent.ts",
+              "line": 186,
+              "symbol": "export function applyChildComposition"
+            }
+          ]
+        },
+        {
+          "name": "captureDelegatedPolicyOverrides",
+          "description": "固定子任务 sandbox，approval=never，不能扩大权限。",
+          "location": "子 agent runtime-context / 执行策略",
+          "condition": "进程内子任务",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent/src/child-agent.ts",
+              "line": 248,
+              "symbol": "export function captureDelegatedPolicyOverrides"
+            }
+          ]
+        },
+        {
+          "name": "withContinuableReturnGuidance",
+          "description": "在子任务正文追加父 id 与 send_message 回报要求。",
+          "location": "子 agent user/message",
+          "condition": "continuable child",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent/src/continuation-messages.ts",
+              "line": 80,
+              "symbol": "export function withContinuableReturnGuidance"
+            }
+          ]
+        },
+        {
+          "name": "structured_output",
+          "description": "子 agent 输出约束通过工具参数 schema 与 section 实现。",
+          "location": "子 agent tools[] / system/message",
+          "condition": "请求指定结构化结果",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent/src/structured.ts",
+              "line": 19,
+              "symbol": "export const STRUCTURED_OUTPUT_TOOL = 'structured_output'"
+            }
+          ]
+        },
+        {
+          "name": "subagent-claude-code",
+          "description": "委派给外部 Claude Code；不继承父历史。",
+          "location": "外部子任务",
+          "condition": "选择该 provider",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent-claude-code/src/index.ts",
+              "line": 75,
+              "symbol": "inheritsParentContext = false"
+            }
+          ]
+        },
+        {
+          "name": "subagent-codex",
+          "description": "委派给外部 Codex；不继承父历史。",
+          "location": "外部子任务",
+          "condition": "选择该 provider",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent-codex/src/index.ts",
+              "line": 65,
+              "symbol": "inheritsParentContext = false"
+            }
+          ]
+        },
+        {
+          "name": "subagent-acp",
+          "description": "ACP 委派；不继承父历史。",
+          "location": "外部子任务",
+          "condition": "选择该 provider",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent-acp/src/index.ts",
+              "line": 88,
+              "symbol": "inheritsParentContext = false"
+            }
+          ]
+        },
+        {
+          "name": "subagent-dsh-sdk",
+          "description": "独立 DSH SDK 子任务；不继承父历史。",
+          "location": "外部子任务",
+          "condition": "选择该 provider",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent-dsh-sdk/src/index.ts",
+              "line": 128,
+              "symbol": "inheritsParentContext = false"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "provider_projection",
+      "name": "LlmRuntime / 出站请求投影",
+      "description": "记录在 Session 的内部结构，与网络实际发送格式分开。",
+      "items": [
+        {
+          "name": "projectFilesToText",
+          "description": "所有文件引用转换为文本 handle，文件原始字节不原生发送。",
+          "location": "adapter 请求投影",
+          "condition": "目标 route 或所选插件相应能力生效",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/index.ts",
+              "line": 1099,
+              "symbol": "projectedMessages = projectFilesToText"
+            }
+          ]
+        },
+        {
+          "name": "projectImagesForTextModel",
+          "description": "无图像能力的模型接收图像替代说明。",
+          "location": "adapter 请求投影",
+          "condition": "目标 route 或所选插件相应能力生效",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/index.ts",
+              "line": 1104,
+              "symbol": "projectedMessages = projectImagesForTextModel"
+            }
+          ]
+        },
+        {
+          "name": "projectToolUpdates",
+          "description": "按 toolUpdate 能力投影 tools 与 developer 增删事件。",
+          "location": "adapter 请求投影",
+          "condition": "目标 route 或所选插件相应能力生效",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/index.ts",
+              "line": 1107,
+              "symbol": "const projectedTools = projectToolUpdates"
+            }
+          ]
+        },
+        {
+          "name": "forAdapter / replayState",
+          "description": "仅正确 adapter 收到属于它的历史重放元数据。",
+          "location": "adapter 请求投影",
+          "condition": "目标 route 或所选插件相应能力生效",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/index.ts",
+              "line": 1118,
+              "symbol": "this.forAdapter(projectedOptions"
+            }
+          ]
+        },
+        {
+          "name": "serialize / DeepSeek Messages",
+          "description": "system slot、in-history system 更新、相邻角色合并、tool_result 排序与关联校验。",
+          "location": "adapter 请求投影",
+          "condition": "目标 route 或所选插件相应能力生效",
+          "sources": [
+            {
+              "path": "packages/llm/llm-deepseek/src/serialize.ts",
+              "line": 80,
+              "symbol": "const messages: WireMessage[]"
+            }
+          ]
+        },
+        {
+          "name": "piContext / pi-ai",
+          "description": "将中立历史映射到 pi-ai 各提供者消息格式。",
+          "location": "adapter 请求投影",
+          "condition": "目标 route 或所选插件相应能力生效",
+          "sources": [
+            {
+              "path": "packages/llm/llm-pi-ai/src/context.ts",
+              "line": 161,
+              "symbol": "function piContext"
+            }
+          ]
+        },
+        {
+          "name": "cacheRetention",
+          "description": "pi-ai 提供者的缓存保留偏好。",
+          "location": "adapter 请求投影",
+          "condition": "目标 route 或所选插件相应能力生效",
+          "sources": [
+            {
+              "path": "packages/llm/llm-pi-ai/src/adapter.ts",
+              "line": 137,
+              "symbol": "profile.cacheRetention"
+            }
+          ]
+        },
+        {
+          "name": "image/offload",
+          "description": "旧图像以 durable 决策从原图投影为占位。",
+          "location": "adapter 请求投影",
+          "condition": "目标 route 或所选插件相应能力生效",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 88,
+              "symbol": "offloaded?: true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "request_parameters",
+      "name": "GenerateOptions / 请求参数",
+      "description": "这是请求字段，不属于 system prompt 文本；signal/sessionId/purpose 不应说成模型读到的提示。",
+      "items": [
+        {
+          "name": "provider",
+          "description": "选择 adapter 路由。",
+          "location": "GenerateOptions.provider",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        },
+        {
+          "name": "model",
+          "description": "模型标识。",
+          "location": "GenerateOptions.model",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        },
+        {
+          "name": "reasoningEffort",
+          "description": "目标模型支持的推理档位。",
+          "location": "GenerateOptions.reasoningEffort",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        },
+        {
+          "name": "messages",
+          "description": "完整派生消息历史。",
+          "location": "GenerateOptions.messages",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        },
+        {
+          "name": "system",
+          "description": "仅 one-shot 调用使用的系统提示；agent-loop 留空。",
+          "location": "GenerateOptions.system",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        },
+        {
+          "name": "tools",
+          "description": "当前工具定义。",
+          "location": "GenerateOptions.tools",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        },
+        {
+          "name": "toolHistory",
+          "description": "历史工具声明与更新，用于 adapter 投影。",
+          "location": "GenerateOptions.toolHistory",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        },
+        {
+          "name": "temperature",
+          "description": "采样温度。",
+          "location": "GenerateOptions.temperature",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        },
+        {
+          "name": "maxTokens",
+          "description": "输出上限。",
+          "location": "GenerateOptions.maxTokens",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        },
+        {
+          "name": "stop",
+          "description": "停止序列。",
+          "location": "GenerateOptions.stop",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        },
+        {
+          "name": "signal",
+          "description": "取消控制，不作为提示内容。",
+          "location": "GenerateOptions.signal",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        },
+        {
+          "name": "sessionId",
+          "description": "会话路由元数据，不作为提示内容。",
+          "location": "GenerateOptions.sessionId",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        },
+        {
+          "name": "purpose",
+          "description": "compaction/session-title 辅助用途分类，不作为提示内容。",
+          "location": "GenerateOptions.purpose",
+          "condition": "调用方传入或 adapter 解析默认值",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/types.ts",
+              "line": 529,
+              "symbol": "export interface GenerateOptions"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "auxiliary_requests",
+      "name": "Auxiliary requests / 独立辅助请求",
+      "description": "不会把所有辅助提示直接塞进父 agent system prompt。",
+      "items": [
+        {
+          "name": "COMPACTION_INSTRUCTION",
+          "description": "复制原 system/history/tools，再在最后 user 消息追加压缩指令。",
+          "location": "独立模型请求",
+          "condition": "自动/手动压缩触发",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-basic/src/summarizer.ts",
+              "line": 120,
+              "symbol": "export async function summarizeWithLlm"
+            }
+          ]
+        },
+        {
+          "name": "compactCheckpointSource / frameSummary",
+          "description": "摘要作为 checkpoint user 消息替代所选历史区间。",
+          "location": "后续主请求历史",
+          "condition": "压缩成功提交",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-basic/src/region.ts",
+              "line": 52,
+              "symbol": "checkpointMessage"
+            }
+          ]
+        },
+        {
+          "name": "session-title-llm",
+          "description": "标题策略提供 system 与摘取的 user input，独立日志记录请求。",
+          "location": "独立模型请求",
+          "condition": "标题 provider 启用且需生成标题",
+          "sources": [
+            {
+              "path": "packages/session/session-title-llm/src/index.ts",
+              "line": 262,
+              "symbol": "system: prepared.system"
+            }
+          ]
+        },
+        {
+          "name": "REVIEW_POLICY / reviewUserText",
+          "description": "自动审批风险审查：固定 system policy + 冻结 action snapshot；不写主 Session。",
+          "location": "独立模型请求",
+          "condition": "实验 auto-review 插件及相应审批触发",
+          "sources": [
+            {
+              "path": "packages/experimental/auto-review/src/index.ts",
+              "line": 615,
+              "symbol": "async function classifyRisk"
+            }
+          ]
+        },
+        {
+          "name": "translator / DeepSeek Flash",
+          "description": "翻译请求：动态目标语言 system + 原文 user；禁用 thinking。",
+          "location": "独立模型请求",
+          "condition": "实验 native translation provider 选择",
+          "sources": [
+            {
+              "path": "packages/experimental/translator/src/deepseek.ts",
+              "line": 172,
+              "symbol": "const translation ="
+            }
+          ]
+        },
+        {
+          "name": "workflow",
+          "description": "编排脚本把任务提示分发给子 agent，回收结构化结果。",
+          "location": "独立子 agent 请求",
+          "condition": "显式要求 workflow",
+          "sources": [
+            {
+              "path": "packages/workflow/tool-workflow/src/index.ts",
+              "line": 329,
+              "symbol": "Use the ${toolName} tool ONLY"
+            }
+          ]
+        },
+        {
+          "name": "ralph",
+          "description": "每轮 fresh child；工作区作持久材料；worker completion report 不等于独立验证。",
+          "location": "独立子 agent 请求",
+          "condition": "显式要求 Ralph loop",
+          "sources": [
+            {
+              "path": "packages/experimental/tool-ralph/src/index.ts",
+              "line": 153,
+              "symbol": "const prompt ="
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "external_auxiliary_requests",
+      "name": "External auxiliary requests / 外部辅助模型边界",
+      "description": "直接 HTTP 或第三方 SDK 发起的辅助推理，不经过父 agent 的 SystemPrompt；SDK 内部提示不在此仓库虚构。",
+      "items": [
+        {
+          "name": "web-search-deepseek",
+          "description": "独立 Messages 请求：查询 user message + provider 托管 web_search 工具。",
+          "location": "独立辅助请求 / 外部 runtime",
+          "condition": "选用 DeepSeekSearchProvider 且调用 web_search",
+          "sources": [
+            {
+              "path": "packages/web/web-search-deepseek/src/provider.ts",
+              "line": 221,
+              "symbol": "const body: DeepSeekSearchLlmRequest"
+            }
+          ]
+        },
+        {
+          "name": "web-search-perplexity",
+          "description": "独立 chat/completions：查询 user message，带 model/max_tokens/可选 recency。",
+          "location": "独立辅助请求 / 外部 runtime",
+          "condition": "选用 PerplexitySearchProvider 且调用 web_search",
+          "sources": [
+            {
+              "path": "packages/web/web-search-perplexity/src/provider.ts",
+              "line": 116,
+              "symbol": "messages: [{ role: 'user', content: request.query }]"
+            }
+          ]
+        },
+        {
+          "name": "Stagehand.create / act / observe / extract",
+          "description": "Stagehand SDK 接收 model 与操作 instruction，自行组装底层模型提示。",
+          "location": "独立辅助请求 / 外部 runtime",
+          "condition": "实验 Stagehand native 插件已启用",
+          "sources": [
+            {
+              "path": "packages/experimental/browser-use-stagehand-native/src/native.ts",
+              "line": 101,
+              "symbol": "const stagehand = await Stagehand.create"
+            }
+          ]
+        },
+        {
+          "name": "Codex turn/start",
+          "description": "外部 Codex 收到文本任务；目标产品实际系统提示由目标 runtime 决定。",
+          "location": "独立辅助请求 / 外部 runtime",
+          "condition": "选择 subagent-codex provider",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent-codex/src/wire.ts",
+              "line": 322,
+              "symbol": "this.transport.request('turn/start'"
+            }
+          ]
+        },
+        {
+          "name": "Claude Code SDK prompt",
+          "description": "外部 Claude Code SDK 接收拼接后的任务文本。",
+          "location": "独立辅助请求 / 外部 runtime",
+          "condition": "选择 subagent-claude-code provider",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent-claude-code/src/run.ts",
+              "line": 389,
+              "symbol": "const prompt = textTask(request.prompt)"
+            }
+          ]
+        },
+        {
+          "name": "ACP session.prompt",
+          "description": "将任务 blocks 转为 ACP prompt 交给外部代理。",
+          "location": "独立辅助请求 / 外部 runtime",
+          "condition": "选择 subagent-acp provider",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent-acp/src/run.ts",
+              "line": 567,
+              "symbol": "prompt: toAcpPrompt(request.prompt)"
+            }
+          ]
+        },
+        {
+          "name": "DSH SDK client.prompt",
+          "description": "把任务交给独立 DSH SDK 会话。",
+          "location": "独立辅助请求 / 外部 runtime",
+          "condition": "选择 subagent-dsh-sdk provider",
+          "sources": [
+            {
+              "path": "packages/subagent/subagent-dsh-sdk/src/run.ts",
+              "line": 333,
+              "symbol": "await harness.client.prompt(childSessionId, request.prompt)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "budget_retention_cache",
+      "name": "Budget / retention / cache / 上下文预算、保留与缓存机制",
+      "description": "这些机制决定模型实际看到哪些内容和缓存如何复用，属于 Harness 处理流程，不是假设存在的提示段。",
+      "items": [
+        {
+          "name": "TokenMeter.measure",
+          "description": "根据当前 Session surface、请求 header 与 route 价格计算整体压力，供压缩判断。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "token-meter 与相关消费者挂载",
+          "sources": [
+            {
+              "path": "packages/llm/token-meter/src/index.ts",
+              "line": 146,
+              "symbol": "measure("
+            }
+          ]
+        },
+        {
+          "name": "resolveTargetPolicy",
+          "description": "按 provider/model 覆盖阈值、留存、摘要模型及重试预算。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "compaction-basic 挂载",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-basic/src/config.ts",
+              "line": 118,
+              "symbol": "export function resolveTargetPolicy"
+            }
+          ]
+        },
+        {
+          "name": "resolveCompactSpec",
+          "description": "从 contextWindow 扣输出预留与 headroom，并结合 thresholdRatio 算压力阈值；retainTokens 或 retainRatio 算尾部保留。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "路由模型提供有效 contextWindow",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-basic/src/config.ts",
+              "line": 153,
+              "symbol": "export function resolveCompactSpec"
+            }
+          ]
+        },
+        {
+          "name": "compactIfNeeded / pressure",
+          "description": "步边界压力达阈值后先无模型 prune，再重新计量，必要时调用摘要。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "agent/pre-step 且达到模型阈值",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-basic/src/index.ts",
+              "line": 269,
+              "symbol": "override async compactIfNeeded"
+            }
+          ]
+        },
+        {
+          "name": "compactIfNeeded / context-overflow",
+          "description": "提供者确认上下文溢出时绕过普通阈值及尾部保留，尝试强制平衡减量。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "agent/request-error=context overflow",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-basic/src/index.ts",
+              "line": 294,
+              "symbol": "if (trigger === 'context-overflow')"
+            }
+          ]
+        },
+        {
+          "name": "ToolResultPruner.pruneContent",
+          "description": "按 Unicode 码点 thresholdChars/headChars/tailChars 替换长工具结果中段，保留富内容块顺序；无 LLM 调用。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "pruner 可选挂载，旧结果文字超过阈值",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-tool-result-pruner/src/index.ts",
+              "line": 83,
+              "symbol": "pruneContent(blocks:"
+            }
+          ]
+        },
+        {
+          "name": "ToolResultPruner.pruneSession",
+          "description": "追加 compaction/prune 计量事实与 tool/result replacement 改写当前 surface，原日志不覆写。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "pressure 达阈值或 context-overflow，并有过长结果",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-tool-result-pruner/src/index.ts",
+              "line": 136,
+              "symbol": "pruneSession(session:"
+            }
+          ]
+        },
+        {
+          "name": "selectCompactableRange",
+          "description": "从非系统头开始选压缩区间，保留近期 token 尾部，且不拆 assistant tool-call/result 配对。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "需要摘要压缩且存在可选区间",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-basic/src/region.ts",
+              "line": 117,
+              "symbol": "export function selectCompactableRange"
+            }
+          ]
+        },
+        {
+          "name": "compactSurfaceRegion",
+          "description": "稳定性验证后用摘要 checkpoint 替代所选区间，记录 compaction/start/end 与来源。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "自动/手动压缩成功",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-basic/src/region.ts",
+              "line": 173,
+              "symbol": "export async function compactSurfaceRegion"
+            }
+          ]
+        },
+        {
+          "name": "offloadOldestImages / IMAGE_OFFLOAD_REQUIRED",
+          "description": "记录最老图像 occurrence 的 image/offload 决策并重试；后续请求改为文字占位，不消耗普通 provider retry 预算。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "图像数量/字节预算触发 IMAGE_OFFLOAD_REQUIRED",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-image-offload/src/index.ts",
+              "line": 27,
+              "symbol": "ctx.on('agent/request-error'"
+            }
+          ]
+        },
+        {
+          "name": "prepareImages / bounds / inlineImages",
+          "description": "DeepSeek 路由按 raw/base64 字节、图像计数与 quantum 校验预算；用归一化版本或 Files id，超额要求持久卸载。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "图像请求及目标路由预算生效",
+          "sources": [
+            {
+              "path": "packages/llm/llm-deepseek/src/images.ts",
+              "line": 13,
+              "symbol": "function bounds("
+            }
+          ]
+        },
+        {
+          "name": "requestImagePolicy / maxRequestImageBytes",
+          "description": "pi-ai 路由按像素/单图大小归一化，另校验整次请求图像字节预算。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "pi-ai 路由接收图像",
+          "sources": [
+            {
+              "path": "packages/llm/llm-pi-ai/src/adapter.ts",
+              "line": 410,
+              "symbol": "maxRequestImageBytes: profile.maxRequestImageBytes"
+            }
+          ]
+        },
+        {
+          "name": "renderInstructionContext / maxBytes",
+          "description": "规则文字按 UTF-8 总预算优先保留更具体来源；必要时截断，并写遗漏说明。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "规则渲染超 maxBytes",
+          "sources": [
+            {
+              "path": "packages/context/agent-instructions/src/render.ts",
+              "line": 348,
+              "symbol": "function renderInstructionContext("
+            }
+          ]
+        },
+        {
+          "name": "referenceBudget / retainReferencedSession",
+          "description": "引用会话按显式字节预算或模型容量比例保留最近材料；截断附遗漏事实和完整快照 spill 位置。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "用户引用其他会话",
+          "sources": [
+            {
+              "path": "packages/context/session-reference/src/index.ts",
+              "line": 378,
+              "symbol": "private async referenceBudget"
+            }
+          ]
+        },
+        {
+          "name": "retainReferencedSession",
+          "description": "先裁消息再必要时裁单条文本，按字节预算保留引用快照。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "会话引用超预算",
+          "sources": [
+            {
+              "path": "packages/context/session-reference/src/projection.ts",
+              "line": 73,
+              "symbol": "export function retainReferencedSession"
+            }
+          ]
+        },
+        {
+          "name": "catalogDescriptionMaxLength / catalogDescription",
+          "description": "技能摘要目录规范化空白并按字符上限缩短，完整正文仍须加载。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "技能 catalog 发布",
+          "sources": [
+            {
+              "path": "packages/skill/tool-skill/src/index.ts",
+              "line": 393,
+              "symbol": "function catalogDescription("
+            }
+          ]
+        },
+        {
+          "name": "maxInstructionBytes",
+          "description": "MCP attributed instructions 超预算时连接验证失败，不静默当作完整提示注入。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "服务器提供 instructions 超配置字节上限",
+          "sources": [
+            {
+              "path": "packages/mcp/mcp-client/src/connection.ts",
+              "line": 320,
+              "symbol": "if (Buffer.byteLength(instructions) > maxInstructionBytes)"
+            }
+          ]
+        },
+        {
+          "name": "spill-policy / bound",
+          "description": "新工具输出按预算保留 head/tail、间隙和外存定位；独立于旧历史 prune 与摘要。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "输出超 inline 预算",
+          "sources": [
+            {
+              "path": "packages/spill/spill-policy/src/index.ts",
+              "line": 140,
+              "symbol": "const retained = await bound("
+            }
+          ]
+        },
+        {
+          "name": "SystemPromptProjection / in-history",
+          "description": "模型支持时把新系统提示追加到缓存历史后；不支持或新 request series 则合并到系统头。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "系统提示变化且 route 能力已解析",
+          "sources": [
+            {
+              "path": "packages/core/agent-loop/src/runtime-context.ts",
+              "line": 88,
+              "symbol": "project(rendered:"
+            }
+          ]
+        },
+        {
+          "name": "projectToolUpdates / toolUpdate",
+          "description": "按 in-history/addition-only 能力重放动态工具更新，缺能力时发送完整当前声明。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "工具列表变化且 provider 声明 toolUpdate 能力",
+          "sources": [
+            {
+              "path": "packages/llm/llm/src/index.ts",
+              "line": 1107,
+              "symbol": "const projectedTools = projectToolUpdates"
+            }
+          ]
+        },
+        {
+          "name": "summarizeWithLlm / warm-prefix reuse",
+          "description": "摘要请求复用原历史与工具前缀，在末尾 user 加压缩指令以复用提供者缓存。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "LLM 摘要发生",
+          "sources": [
+            {
+              "path": "packages/compaction/compaction-basic/src/summarizer.ts",
+              "line": 120,
+              "symbol": "export async function summarizeWithLlm"
+            }
+          ]
+        },
+        {
+          "name": "profileOptions.cacheRetention",
+          "description": "向 pi-ai SDK 转发 none/short/long 缓存保留偏好，实际支持由 route 兼容性决定。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "pi-ai profile 配置缓存偏好",
+          "sources": [
+            {
+              "path": "packages/llm/llm-pi-ai/src/adapter.ts",
+              "line": 137,
+              "symbol": "profile.cacheRetention"
+            }
+          ]
+        },
+        {
+          "name": "cacheControlFormat / supportsLongCacheRetention / supportsCacheControlOnTools",
+          "description": "adapter 模型兼容信息决定缓存标记约定、长缓存和工具定义缓存能力；最终 wire 标记由 pi-ai SDK 完成。",
+          "location": "组装 / 历史投影 / adapter 机制（非独立提示文本）",
+          "condition": "目标 pi-ai 模型配置相应能力",
+          "sources": [
+            {
+              "path": "packages/llm/llm-pi-ai/src/catalog.ts",
+              "line": 442,
+              "symbol": "cacheControlFormat?:"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sectionOrderSlots": {
+    "HARNESS_IDENTITY": -1000,
+    "DEPLOYMENT_PERSONA_PREFIX": 0,
+    "PLAN_POLICY": 500,
+    "TEAM_POLICY": 600,
+    "PTC_ONLY": 800,
+    "FILE_REFERENCE": 900,
+    "TOOL_BASH": 1000,
+    "TOOL_PWSH": 1010,
+    "TOOL_READ": 1100,
+    "TOOL_WRITE": 1200,
+    "TOOL_EDIT": 1300,
+    "TOOL_GLOB": 1400,
+    "TOOL_GREP": 1500,
+    "TOOL_JOBS": 1600,
+    "TOOL_PTY": 1700,
+    "TOOL_WEB_SEARCH": 2000,
+    "TOOL_WEB_FETCH": 2100,
+    "TOOL_LSP": 2200,
+    "TOOL_SESSION_QUERY": 2300,
+    "TOOL_GOAL": 2400,
+    "TOOL_WORKFLOW": 2600,
+    "TOOL_RALPH": 2700,
+    "TOOL_SUBAGENT": 2800,
+    "TOOL_REPORT": 2900,
+    "TOOL_COMPUTER_USE": 3000,
+    "MCP_SERVERS": 3100,
+    "TOOLS_SDK": 5000,
+    "DELIVERABLE_FILE_REFERENCES": 9000,
+    "STRUCTURED_OUTPUT": 9900,
+    "HARNESS_SOURCE": 10000,
+    "WEB_SURFACE": 10100,
+    "DEPLOYMENT_PERSONA_SUFFIX": 10200
+  },
+  "contextOrderSlots": {
+    "WORKING_DIRECTORY": 100,
+    "SANDBOX_POLICY": 110,
+    "APPROVAL_POLICY": 115,
+    "SUBAGENT_DELEGATION": 120,
+    "TEAM_IDENTITY": 125,
+    "HARNESS_SOURCE": 200,
+    "WEB_SURFACE": 210
+  },
+  "corrections": [
+    "旧清单的通用 developer_prompt 分组不能替代真实 developer/message 工具增删机制。",
+    "GenerateOptions 没有 response_format/json_schema/tool_choice 顶层字段；结构化输出由 structured_output 工具实现。",
+    "MCP resources 已有真实实现；MCP prompts/list/get 在本轮 src 查询未找到 runtime。",
+    "audio/video 不在当前 ContentBlockMap；不要把语音转录 UI 当作 LLM 原生音频输入。",
+    "CLI/TUI/desktop 等不属于输入结构；app:web-surface 在本仓实际贡献了系统指导和运行 URL，不能因为来自 UI 插件就删掉。",
+    "system-reminder 是生产者自己的文本包装，不是提高角色权限；dsh 不复用 ZCode 31 项来源枚举。",
+    "独立 planning/verification/memory extraction/consolidation 请求未在本轮 dsh 模型调用入口发现，不标为已实现。",
+    "按插件 composition 和 agent scope 决定实际输入；未运行某 profile 不可断言全部在默认请求出现。"
+  ]
+}

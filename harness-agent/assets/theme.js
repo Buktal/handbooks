@@ -1,6 +1,8 @@
 (function () {
   'use strict';
   var root = document.documentElement;
+  // 标记 JS 可用：style.css 依赖 html.js 显示主题按钮等增强控件（无脚本时隐藏，避免死按钮）
+  root.classList.add('js');
   var system = window.matchMedia('(prefers-color-scheme: dark)');
   function savedTheme() {
     try { return localStorage.getItem('harness-theme'); } catch (_) { return null; }

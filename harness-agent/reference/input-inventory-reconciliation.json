@@ -1,0 +1,2056 @@
+{
+  "commits": {
+    "zcode": "aac4755666d09fdcd70272fcf063c077a639015f",
+    "dsh": "86a402200d95fecef4529d969836f1fe13c6cb0d"
+  },
+  "items": [
+    {
+      "id": "system_prompt--identity",
+      "name": "identity",
+      "action": "改名合并",
+      "zcode": "合并到源码实际 context sections，不保留本项为独立结构字段",
+      "dsh": "合并到实际 PromptSection/SECTION_ORDERS，不把语义分类当运行时模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/identity.ts:18",
+        "D:/GitHub/Deepseek-Harness/packages/core/system-prompt/src/index.ts:451"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_prompt--role",
+      "name": "role",
+      "action": "改名合并",
+      "zcode": "合并到源码实际 context sections，不保留本项为独立结构字段",
+      "dsh": "合并到实际 PromptSection/SECTION_ORDERS，不把语义分类当运行时模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/identity.ts:18",
+        "D:/GitHub/Deepseek-Harness/packages/core/system-prompt/src/index.ts:451"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_prompt--objectives",
+      "name": "objectives",
+      "action": "改名合并",
+      "zcode": "合并到源码实际 context sections，不保留本项为独立结构字段",
+      "dsh": "合并到实际 PromptSection/SECTION_ORDERS，不把语义分类当运行时模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/identity.ts:18",
+        "D:/GitHub/Deepseek-Harness/packages/core/system-prompt/src/index.ts:451"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_prompt--instruction_hierarchy",
+      "name": "instruction_hierarchy",
+      "action": "改名合并",
+      "zcode": "合并到源码实际 context sections，不保留本项为独立结构字段",
+      "dsh": "合并到实际 PromptSection/SECTION_ORDERS，不把语义分类当运行时模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/identity.ts:18",
+        "D:/GitHub/Deepseek-Harness/packages/core/system-prompt/src/index.ts:451"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_prompt--autonomy_rules",
+      "name": "autonomy_rules",
+      "action": "改名合并",
+      "zcode": "合并到源码实际 context sections，不保留本项为独立结构字段",
+      "dsh": "合并到实际 PromptSection/SECTION_ORDERS，不把语义分类当运行时模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/identity.ts:18",
+        "D:/GitHub/Deepseek-Harness/packages/core/system-prompt/src/index.ts:451"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_prompt--workflow_rules",
+      "name": "workflow_rules",
+      "action": "改名合并",
+      "zcode": "合并到源码实际 context sections，不保留本项为独立结构字段",
+      "dsh": "合并到实际 PromptSection/SECTION_ORDERS，不把语义分类当运行时模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/identity.ts:18",
+        "D:/GitHub/Deepseek-Harness/packages/core/system-prompt/src/index.ts:451"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_prompt--tool_usage_rules",
+      "name": "tool_usage_rules",
+      "action": "改名合并",
+      "zcode": "合并到源码实际 context sections，不保留本项为独立结构字段",
+      "dsh": "合并到实际 PromptSection/SECTION_ORDERS，不把语义分类当运行时模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/identity.ts:18",
+        "D:/GitHub/Deepseek-Harness/packages/core/system-prompt/src/index.ts:451"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_prompt--delegation_rules",
+      "name": "delegation_rules",
+      "action": "改名合并",
+      "zcode": "合并到源码实际 context sections，不保留本项为独立结构字段",
+      "dsh": "合并到实际 PromptSection/SECTION_ORDERS，不把语义分类当运行时模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/identity.ts:18",
+        "D:/GitHub/Deepseek-Harness/packages/core/system-prompt/src/index.ts:451"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_prompt--safety_rules",
+      "name": "safety_rules",
+      "action": "改名合并",
+      "zcode": "合并到源码实际 context sections，不保留本项为独立结构字段",
+      "dsh": "合并到实际 PromptSection/SECTION_ORDERS，不把语义分类当运行时模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/identity.ts:18",
+        "D:/GitHub/Deepseek-Harness/packages/core/system-prompt/src/index.ts:451"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_prompt--communication_style",
+      "name": "communication_style",
+      "action": "改名合并",
+      "zcode": "合并到源码实际 context sections，不保留本项为独立结构字段",
+      "dsh": "合并到实际 PromptSection/SECTION_ORDERS，不把语义分类当运行时模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/identity.ts:18",
+        "D:/GitHub/Deepseek-Harness/packages/core/system-prompt/src/index.ts:451"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_prompt--output_rules",
+      "name": "output_rules",
+      "action": "改名合并",
+      "zcode": "合并到源码实际 context sections，不保留本项为独立结构字段",
+      "dsh": "合并到实际 PromptSection/SECTION_ORDERS，不把语义分类当运行时模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/identity.ts:18",
+        "D:/GitHub/Deepseek-Harness/packages/core/system-prompt/src/index.ts:451"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_prompt--completion_criteria",
+      "name": "completion_criteria",
+      "action": "改名合并",
+      "zcode": "合并到源码实际 context sections，不保留本项为独立结构字段",
+      "dsh": "合并到实际 PromptSection/SECTION_ORDERS，不把语义分类当运行时模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/identity.ts:18",
+        "D:/GitHub/Deepseek-Harness/packages/core/system-prompt/src/index.ts:451"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "developer_prompt--application_instructions",
+      "name": "application_instructions",
+      "action": "删除通用层级",
+      "zcode": "本轮未发现该六项独立 developer_prompt 层",
+      "dsh": "developer 为动态开发者事件，投影 system 更新；不是本页六项 developer_prompt",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "developer_prompt--execution_constraints",
+      "name": "execution_constraints",
+      "action": "删除通用层级",
+      "zcode": "本轮未发现该六项独立 developer_prompt 层",
+      "dsh": "developer 为动态开发者事件，投影 system 更新；不是本页六项 developer_prompt",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "developer_prompt--approval_rules",
+      "name": "approval_rules",
+      "action": "删除通用层级",
+      "zcode": "本轮未发现该六项独立 developer_prompt 层",
+      "dsh": "developer 为动态开发者事件，投影 system 更新；不是本页六项 developer_prompt",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "developer_prompt--sandbox_rules",
+      "name": "sandbox_rules",
+      "action": "删除通用层级",
+      "zcode": "本轮未发现该六项独立 developer_prompt 层",
+      "dsh": "developer 为动态开发者事件，投影 system 更新；不是本页六项 developer_prompt",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "developer_prompt--collaboration_rules",
+      "name": "collaboration_rules",
+      "action": "删除通用层级",
+      "zcode": "本轮未发现该六项独立 developer_prompt 层",
+      "dsh": "developer 为动态开发者事件，投影 system 更新；不是本页六项 developer_prompt",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "developer_prompt--task_specific_rules",
+      "name": "task_specific_rules",
+      "action": "删除通用层级",
+      "zcode": "本轮未发现该六项独立 developer_prompt 层",
+      "dsh": "developer 为动态开发者事件，投影 system 更新；不是本页六项 developer_prompt",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "user_and_project_instructions--user_preferences",
+      "name": "user_preferences",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "user_and_project_instructions--global_instructions",
+      "name": "global_instructions",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "user_and_project_instructions--project_instructions",
+      "name": "project_instructions",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "user_and_project_instructions--directory_instructions",
+      "name": "directory_instructions",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "user_and_project_instructions--AGENTS.md",
+      "name": "AGENTS.md",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "user_and_project_instructions--CLAUDE.md",
+      "name": "CLAUDE.md",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "task_context--user_goal",
+      "name": "user_goal",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "task_context--acceptance_criteria",
+      "name": "acceptance_criteria",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "task_context--current_plan",
+      "name": "current_plan",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "task_context--todo_list",
+      "name": "todo_list",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "task_context--task_status",
+      "name": "task_status",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "task_context--execution_progress",
+      "name": "execution_progress",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "task_context--pending_questions",
+      "name": "pending_questions",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "environment_context--working_directory",
+      "name": "working_directory",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "environment_context--workspace_roots",
+      "name": "workspace_roots",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "environment_context--operating_system",
+      "name": "operating_system",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "environment_context--shell",
+      "name": "shell",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "environment_context--current_date",
+      "name": "current_date",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "environment_context--timezone",
+      "name": "timezone",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "environment_context--repository_context",
+      "name": "repository_context",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "environment_context--git_status",
+      "name": "git_status",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "environment_context--runtime_capabilities",
+      "name": "runtime_capabilities",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "memory_context--user_memory",
+      "name": "user_memory",
+      "action": "合并并注明单仓",
+      "zcode": "存在文件记忆及召回，按实际 index/recall/update 组织；user/project/session 不是本轮核实的独立槽位",
+      "dsh": "本轮未找到同等持久记忆注入模块；不能假定",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/memory.ts:15"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "memory_context--project_memory",
+      "name": "project_memory",
+      "action": "合并并注明单仓",
+      "zcode": "存在文件记忆及召回，按实际 index/recall/update 组织；user/project/session 不是本轮核实的独立槽位",
+      "dsh": "本轮未找到同等持久记忆注入模块；不能假定",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/memory.ts:15"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "memory_context--session_memory",
+      "name": "session_memory",
+      "action": "合并并注明单仓",
+      "zcode": "存在文件记忆及召回，按实际 index/recall/update 组织；user/project/session 不是本轮核实的独立槽位",
+      "dsh": "本轮未找到同等持久记忆注入模块；不能假定",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/memory.ts:15"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "memory_context--recalled_memory",
+      "name": "recalled_memory",
+      "action": "合并并注明单仓",
+      "zcode": "存在文件记忆及召回，按实际 index/recall/update 组织；user/project/session 不是本轮核实的独立槽位",
+      "dsh": "本轮未找到同等持久记忆注入模块；不能假定",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/memory.ts:15"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "memory_context--memory_updates",
+      "name": "memory_updates",
+      "action": "合并并注明单仓",
+      "zcode": "存在文件记忆及召回，按实际 index/recall/update 组织；user/project/session 不是本轮核实的独立槽位",
+      "dsh": "本轮未找到同等持久记忆注入模块；不能假定",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/context/sections/memory.ts:15"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "retrieved_context--file_content",
+      "name": "file_content",
+      "action": "合并到工具结果/显式附件",
+      "zcode": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "dsh": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "retrieved_context--code_snippets",
+      "name": "code_snippets",
+      "action": "合并到工具结果/显式附件",
+      "zcode": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "dsh": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "retrieved_context--search_results",
+      "name": "search_results",
+      "action": "合并到工具结果/显式附件",
+      "zcode": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "dsh": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "retrieved_context--web_content",
+      "name": "web_content",
+      "action": "合并到工具结果/显式附件",
+      "zcode": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "dsh": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "retrieved_context--documentation",
+      "name": "documentation",
+      "action": "合并到工具结果/显式附件",
+      "zcode": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "dsh": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "retrieved_context--diagnostics",
+      "name": "diagnostics",
+      "action": "合并到工具结果/显式附件",
+      "zcode": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "dsh": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "retrieved_context--citations",
+      "name": "citations",
+      "action": "合并到工具结果/显式附件",
+      "zcode": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "dsh": "本轮不支持把材料种类另画成已实现的独立检索管线",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "conversation_history--user_messages",
+      "name": "user_messages",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "conversation_history--assistant_messages",
+      "name": "assistant_messages",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "conversation_history--tool_calls",
+      "name": "tool_calls",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "conversation_history--tool_results",
+      "name": "tool_results",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "conversation_history--historical_injections",
+      "name": "historical_injections",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "conversation_history--conversation_summary",
+      "name": "conversation_summary",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "current_input--user_message",
+      "name": "user_message",
+      "action": "改名合并",
+      "zcode": "按实际 ModelMessageContentBlock 投影，不等同 UI 原始附件",
+      "dsh": "ContentBlockMap: text/reasoning/image/file/tool-call/tool-addition/tool-removal；file 在请求前转文本",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "current_input--selected_text",
+      "name": "selected_text",
+      "action": "改名合并",
+      "zcode": "按实际 ModelMessageContentBlock 投影，不等同 UI 原始附件",
+      "dsh": "ContentBlockMap: text/reasoning/image/file/tool-call/tool-addition/tool-removal；file 在请求前转文本",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "current_input--referenced_files",
+      "name": "referenced_files",
+      "action": "改名合并",
+      "zcode": "按实际 ModelMessageContentBlock 投影，不等同 UI 原始附件",
+      "dsh": "ContentBlockMap: text/reasoning/image/file/tool-call/tool-addition/tool-removal；file 在请求前转文本",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "current_input--attachments",
+      "name": "attachments",
+      "action": "改名合并",
+      "zcode": "按实际 ModelMessageContentBlock 投影，不等同 UI 原始附件",
+      "dsh": "ContentBlockMap: text/reasoning/image/file/tool-call/tool-addition/tool-removal；file 在请求前转文本",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "current_input--images",
+      "name": "images",
+      "action": "改名合并",
+      "zcode": "按实际 ModelMessageContentBlock 投影，不等同 UI 原始附件",
+      "dsh": "ContentBlockMap: text/reasoning/image/file/tool-call/tool-addition/tool-removal；file 在请求前转文本",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "current_input--audio",
+      "name": "audio",
+      "action": "删除直接音频输入",
+      "zcode": "出站模型内容类型本轮未检出 audio",
+      "dsh": "核心出站模态只声明 text/image，转录不等于原始音频进模型",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "current_input--video",
+      "name": "video",
+      "action": "保留并注明单仓/模型条件",
+      "zcode": "video 经 file part/patch SDK，受 inputFormat 能力约束",
+      "dsh": "核心出站内容类型本轮未检出 video",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/transform.ts:439",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "compaction_context--conversation_summary",
+      "name": "conversation_summary",
+      "action": "合并为压缩摘要/保留消息",
+      "zcode": "其余为摘要可能承载的语义信息，不是独立请求字段",
+      "dsh": "其余为摘要可能承载的语义信息，不是独立请求字段",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/runtime/methods/compact-summary-model-request.ts:297",
+        "D:/GitHub/Deepseek-Harness/packages/compaction/compaction-basic/src/summarizer.ts:163"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "compaction_context--retained_messages",
+      "name": "retained_messages",
+      "action": "合并为压缩摘要/保留消息",
+      "zcode": "其余为摘要可能承载的语义信息，不是独立请求字段",
+      "dsh": "其余为摘要可能承载的语义信息，不是独立请求字段",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/runtime/methods/compact-summary-model-request.ts:297",
+        "D:/GitHub/Deepseek-Harness/packages/compaction/compaction-basic/src/summarizer.ts:163"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "compaction_context--task_state",
+      "name": "task_state",
+      "action": "合并为压缩摘要/保留消息",
+      "zcode": "其余为摘要可能承载的语义信息，不是独立请求字段",
+      "dsh": "其余为摘要可能承载的语义信息，不是独立请求字段",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/runtime/methods/compact-summary-model-request.ts:297",
+        "D:/GitHub/Deepseek-Harness/packages/compaction/compaction-basic/src/summarizer.ts:163"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "compaction_context--decision_record",
+      "name": "decision_record",
+      "action": "合并为压缩摘要/保留消息",
+      "zcode": "其余为摘要可能承载的语义信息，不是独立请求字段",
+      "dsh": "其余为摘要可能承载的语义信息，不是独立请求字段",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/runtime/methods/compact-summary-model-request.ts:297",
+        "D:/GitHub/Deepseek-Harness/packages/compaction/compaction-basic/src/summarizer.ts:163"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "compaction_context--unfinished_work",
+      "name": "unfinished_work",
+      "action": "合并为压缩摘要/保留消息",
+      "zcode": "其余为摘要可能承载的语义信息，不是独立请求字段",
+      "dsh": "其余为摘要可能承载的语义信息，不是独立请求字段",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/runtime/methods/compact-summary-model-request.ts:297",
+        "D:/GitHub/Deepseek-Harness/packages/compaction/compaction-basic/src/summarizer.ts:163"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "compaction_context--file_references",
+      "name": "file_references",
+      "action": "合并为压缩摘要/保留消息",
+      "zcode": "其余为摘要可能承载的语义信息，不是独立请求字段",
+      "dsh": "其余为摘要可能承载的语义信息，不是独立请求字段",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/runtime/methods/compact-summary-model-request.ts:297",
+        "D:/GitHub/Deepseek-Harness/packages/compaction/compaction-basic/src/summarizer.ts:163"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "tools--tool_name",
+      "name": "tool_name",
+      "action": "保留并使用真实字段名",
+      "zcode": "工具投影经 toAiSdkTools",
+      "dsh": "ToolSchema: name/description/parameters/deferLoading；不是全部内部元数据",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "tools--tool_desc",
+      "name": "tool_desc",
+      "action": "保留并使用真实字段名",
+      "zcode": "工具投影经 toAiSdkTools",
+      "dsh": "ToolSchema: name/description/parameters/deferLoading；不是全部内部元数据",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "tools--input_schema",
+      "name": "input_schema",
+      "action": "保留并使用真实字段名",
+      "zcode": "工具投影经 toAiSdkTools",
+      "dsh": "ToolSchema: name/description/parameters/deferLoading；不是全部内部元数据",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "tools--parameter_descriptions",
+      "name": "parameter_descriptions",
+      "action": "合并到 description/parameters",
+      "zcode": "工具投影经 toAiSdkTools",
+      "dsh": "ToolSchema: name/description/parameters/deferLoading；不是全部内部元数据",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "tools--required_parameters",
+      "name": "required_parameters",
+      "action": "合并到 description/parameters",
+      "zcode": "工具投影经 toAiSdkTools",
+      "dsh": "ToolSchema: name/description/parameters/deferLoading；不是全部内部元数据",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "tools--usage_examples",
+      "name": "usage_examples",
+      "action": "合并到 description/parameters",
+      "zcode": "工具投影经 toAiSdkTools",
+      "dsh": "ToolSchema: name/description/parameters/deferLoading；不是全部内部元数据",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "tools--tool_constraints",
+      "name": "tool_constraints",
+      "action": "合并到 description/parameters",
+      "zcode": "工具投影经 toAiSdkTools",
+      "dsh": "ToolSchema: name/description/parameters/deferLoading；不是全部内部元数据",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "tools--result_format",
+      "name": "result_format",
+      "action": "合并到 description/parameters",
+      "zcode": "工具投影经 toAiSdkTools",
+      "dsh": "ToolSchema: name/description/parameters/deferLoading；不是全部内部元数据",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "mcp_context--server_instructions",
+      "name": "server_instructions",
+      "action": "注明条件并按实现改名",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "已核实 mcp-resources 服务器提示与资源工具；不是自动全文注入",
+      "sources": [
+        "D:/GitHub/Deepseek-Harness/packages/mcp/mcp-resources/src/index.ts:61"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "mcp_context--mcp_tool_definitions",
+      "name": "mcp_tool_definitions",
+      "action": "注明条件并按实现改名",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "已核实 mcp-resources 服务器提示与资源工具；不是自动全文注入",
+      "sources": [
+        "D:/GitHub/Deepseek-Harness/packages/mcp/mcp-resources/src/index.ts:61"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "mcp_context--mcp_resource_catalog",
+      "name": "mcp_resource_catalog",
+      "action": "注明条件并按实现改名",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "已核实 mcp-resources 服务器提示与资源工具；不是自动全文注入",
+      "sources": [
+        "D:/GitHub/Deepseek-Harness/packages/mcp/mcp-resources/src/index.ts:61"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "mcp_context--mcp_resource_content",
+      "name": "mcp_resource_content",
+      "action": "注明条件并按实现改名",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "已核实 mcp-resources 服务器提示与资源工具；不是自动全文注入",
+      "sources": [
+        "D:/GitHub/Deepseek-Harness/packages/mcp/mcp-resources/src/index.ts:61"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "mcp_context--mcp_prompt_content",
+      "name": "mcp_prompt_content",
+      "action": "移出已证实清单",
+      "zcode": "本轮 prompts/list、prompts/get、listPrompts/getPrompt 运行时代码搜索未找到",
+      "dsh": "本轮 prompts/list、prompts/get、listPrompts/getPrompt 运行时代码搜索未找到",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "skills--skill_catalog",
+      "name": "skill_catalog",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "skills--skill_name",
+      "name": "skill_name",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "skills--skill_desc",
+      "name": "skill_desc",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "skills--skill_path",
+      "name": "skill_path",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "skills--activation_rules",
+      "name": "activation_rules",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "skills--skill_instructions",
+      "name": "skill_instructions",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "skills--reference_content",
+      "name": "reference_content",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "skills--script_content",
+      "name": "script_content",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "plugin_context--plugin_instructions",
+      "name": "plugin_instructions",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "plugin_context--plugin_reference",
+      "name": "plugin_reference",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "plugin_context--plugin_capability_catalog",
+      "name": "plugin_capability_catalog",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "subagent_context--agent_catalog",
+      "name": "agent_catalog",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "subagent_context--agent_name",
+      "name": "agent_name",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "subagent_context--agent_desc",
+      "name": "agent_desc",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "subagent_context--agent_capabilities",
+      "name": "agent_capabilities",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "subagent_context--delegation_instructions",
+      "name": "delegation_instructions",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "subagent_context--agent_status",
+      "name": "agent_status",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "subagent_context--agent_messages",
+      "name": "agent_messages",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "subagent_context--agent_results",
+      "name": "agent_results",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "hook_context--hook_additional_context",
+      "name": "hook_additional_context",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "hook_context--hook_feedback",
+      "name": "hook_feedback",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "hook_context--hook_block_reason",
+      "name": "hook_block_reason",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "hook_context--hook_error",
+      "name": "hook_error",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "system_reminder--context_prefix",
+      "name": "context_prefix",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--skills_listing",
+      "name": "skills_listing",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--agent_listing_delta",
+      "name": "agent_listing_delta",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--todo_reminder",
+      "name": "todo_reminder",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--task_status",
+      "name": "task_status",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--tool_result_warning",
+      "name": "tool_result_warning",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--resume_referenced_session_context",
+      "name": "resume_referenced_session_context",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--plan_file_reference",
+      "name": "plan_file_reference",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--resume_goal_state",
+      "name": "resume_goal_state",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--goal_state_change",
+      "name": "goal_state_change",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--plugin_reference",
+      "name": "plugin_reference",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--bot_topic_context",
+      "name": "bot_topic_context",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--target_continuation",
+      "name": "target_continuation",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--goal_completion_verification",
+      "name": "goal_completion_verification",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--rewind_notice",
+      "name": "rewind_notice",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--conversation_fork",
+      "name": "conversation_fork",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--selection_side_chat",
+      "name": "selection_side_chat",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--queued_system_notification",
+      "name": "queued_system_notification",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--shell_environment_change",
+      "name": "shell_environment_change",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--incoming_message",
+      "name": "incoming_message",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--hook_context",
+      "name": "hook_context",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--memory_update",
+      "name": "memory_update",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--relevant_memory",
+      "name": "relevant_memory",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--runtime_mode",
+      "name": "runtime_mode",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--plan_mode_exit",
+      "name": "plan_mode_exit",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--output_style",
+      "name": "output_style",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--date_change",
+      "name": "date_change",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--referenced_session_context",
+      "name": "referenced_session_context",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--model_anomaly",
+      "name": "model_anomaly",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--prompt_attachment",
+      "name": "prompt_attachment",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "system_reminder--diagnostics",
+      "name": "diagnostics",
+      "action": "保留并注明单仓",
+      "zcode": "SYSTEM_REMINDER_SOURCES 中真实来源名",
+      "dsh": "不可沿用 ZCode 来源注册表为 dsh 注册表",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/core/src/system-reminder/source.ts:23"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "tool_results--tool_call_id",
+      "name": "tool_call_id",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "tool_results--tool_output",
+      "name": "tool_output",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "tool_results--tool_error",
+      "name": "tool_error",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "tool_results--execution_status",
+      "name": "execution_status",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "tool_results--truncation_notice",
+      "name": "truncation_notice",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "tool_results--continuation_pointer",
+      "name": "continuation_pointer",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "tool_results--result_warnings",
+      "name": "result_warnings",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "context_assembly--source_selection",
+      "name": "source_selection",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--instruction_precedence",
+      "name": "instruction_precedence",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--role_assignment",
+      "name": "role_assignment",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--section_order",
+      "name": "section_order",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--message_order",
+      "name": "message_order",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--message_merging",
+      "name": "message_merging",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--source_markers",
+      "name": "source_markers",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--trust_markers",
+      "name": "trust_markers",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--deduplication",
+      "name": "deduplication",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--token_allocation",
+      "name": "token_allocation",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--context_truncation",
+      "name": "context_truncation",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--dynamic_injection",
+      "name": "dynamic_injection",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--cache_boundaries",
+      "name": "cache_boundaries",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "context_assembly--provider_projection",
+      "name": "provider_projection",
+      "action": "改为两仓各自实际机制名",
+      "zcode": "投影、缓存、排序需对应具体实现；不凭泛化名称断言每项",
+      "dsh": "需补 tool history、tool-addition/removal、deferLoading、file/image projection",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-deepseek/src/serialize.ts:57",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm-pi-ai/src/context.ts:171"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "output_contract--response_format",
+      "name": "response_format",
+      "action": "合并为 responseJsonSchema，注明 ZCode 非流式路径",
+      "zcode": "createGenerateTextOptions 使用 Output.object；stream options 没有 output",
+      "dsh": "GenerateOptions 未声明 response_format/json_schema",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "output_contract--json_schema",
+      "name": "json_schema",
+      "action": "合并为 responseJsonSchema，注明 ZCode 非流式路径",
+      "zcode": "createGenerateTextOptions 使用 Output.object；stream options 没有 output",
+      "dsh": "GenerateOptions 未声明 response_format/json_schema",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "output_contract--response_language",
+      "name": "response_language",
+      "action": "合并到提示词文本",
+      "zcode": "语言/样式等应回归实际指令，不另外假定 API 槽位",
+      "dsh": "语言/样式等应回归实际指令，不另外假定 API 槽位",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "output_contract--response_style",
+      "name": "response_style",
+      "action": "合并到提示词文本",
+      "zcode": "语言/样式等应回归实际指令，不另外假定 API 槽位",
+      "dsh": "语言/样式等应回归实际指令，不另外假定 API 槽位",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "output_contract--citation_format",
+      "name": "citation_format",
+      "action": "合并到提示词文本",
+      "zcode": "语言/样式等应回归实际指令，不另外假定 API 槽位",
+      "dsh": "语言/样式等应回归实际指令，不另外假定 API 槽位",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "output_contract--channel_instructions",
+      "name": "channel_instructions",
+      "action": "移出已证实清单",
+      "zcode": "本轮未证实独立输出 channel 指令模块",
+      "dsh": "本轮未证实独立输出 channel 指令模块",
+      "sources": [
+        "D:/GitHub/ZCode/apps/zcode-cli/packages/adapters/src/model/runner-options.ts:62",
+        "D:/GitHub/Deepseek-Harness/packages/llm/llm/src/types.ts:529"
+      ],
+      "evidenceScope": "所引文件证明该组相关机制；除明确真实符号项外，不证明本语义标签为独立模块"
+    },
+    {
+      "id": "auxiliary_prompts--subagent_prompt",
+      "name": "subagent_prompt",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "auxiliary_prompts--compaction_prompt",
+      "name": "compaction_prompt",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "auxiliary_prompts--memory_extraction_prompt",
+      "name": "memory_extraction_prompt",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "auxiliary_prompts--memory_consolidation_prompt",
+      "name": "memory_consolidation_prompt",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "auxiliary_prompts--planning_prompt",
+      "name": "planning_prompt",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "auxiliary_prompts--review_prompt",
+      "name": "review_prompt",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    },
+    {
+      "id": "auxiliary_prompts--verification_prompt",
+      "name": "verification_prompt",
+      "action": "改名合并",
+      "zcode": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "dsh": "本项为语义标签；本轮未逐项证实为独立注入模块",
+      "sources": [],
+      "evidenceScope": "本项未取得独立实现证据，仅作移出/合并建议"
+    }
+  ],
+  "providerFields": {
+    "modelVisible": [
+      "system 文本或 leading system message",
+      "messages 文本/图片/条件媒体",
+      "tools name/description/schema",
+      "reasoning/tool-call/tool-result 历史",
+      "dsh developer 的工具增删及文本更新"
+    ],
+    "generationControl": [
+      "model/provider route",
+      "temperature",
+      "maxTokens/max_tokens",
+      "reasoningEffort/thinking/output_config.effort",
+      "stop/stop_sequences（dsh pi-ai 明确拒绝 stop）",
+      "ZCode toolChoice/topP/topK/presencePenalty/frequencyPenalty/seed",
+      "ZCode 非流式 responseJsonSchema→Output.object",
+      "缓存策略/边界，影响服务处理而非普通文本指令"
+    ],
+    "transportInternal": [
+      "abortSignal/signal",
+      "headers/authorization",
+      "sessionId/purpose attribution",
+      "maxRetries/record IO/statusSink/request observations",
+      "durable attachment refs 与 toolHistory：必须投影，不能把内部对象等同模型文本"
+    ]
+  },
+  "callSites": [
+    {
+      "repo": "ZCode",
+      "family": "主循环",
+      "source": "core/src/runtime/methods/model.ts:142,228"
+    },
+    {
+      "repo": "ZCode",
+      "family": "压缩摘要",
+      "source": "core/src/runtime/methods/compact-summary-model-request.ts:297,306"
+    },
+    {
+      "repo": "ZCode",
+      "family": "记忆召回选择",
+      "source": "core/src/memory/recall/selector.ts:110"
+    },
+    {
+      "repo": "ZCode",
+      "family": "记忆工作代理",
+      "source": "core/src/memory/memory-agent-loop.ts:75"
+    },
+    {
+      "repo": "ZCode",
+      "family": "目标完成验证",
+      "source": "core/src/runtime/methods/target-completion-verification.ts:337"
+    },
+    {
+      "repo": "ZCode",
+      "family": "会话标题",
+      "source": "core/src/runtime/methods/title-generation-sidecar.ts:150"
+    },
+    {
+      "repo": "ZCode",
+      "family": "sample model 接口",
+      "source": "core/src/runtime/methods/sample-model.ts:81"
+    },
+    {
+      "repo": "ZCode",
+      "family": "workspace 文本接口",
+      "source": "core/src/runtime/methods/workspace-generate-text.ts:94,217"
+    },
+    {
+      "repo": "ZCode",
+      "family": "读取会话的摘要处理",
+      "source": "core/src/tool/handlers/read-session-context.ts:348"
+    },
+    {
+      "repo": "ZCode",
+      "family": "网页获取处理",
+      "source": "core/src/tool/handlers/webfetch-processing.ts:66"
+    },
+    {
+      "repo": "ZCode",
+      "family": "网页搜索模型调用",
+      "source": "core/src/tool/handlers/websearch.ts:121"
+    },
+    {
+      "repo": "dsh",
+      "family": "主循环/子代理共用 loop",
+      "source": "core/agent-loop/src/agent.ts:453"
+    },
+    {
+      "repo": "dsh",
+      "family": "压缩摘要",
+      "source": "compaction/compaction-basic/src/summarizer.ts:163"
+    },
+    {
+      "repo": "dsh",
+      "family": "会话标题",
+      "source": "session/session-title-llm/src/index.ts:278"
+    },
+    {
+      "repo": "dsh",
+      "family": "实验自动审查",
+      "source": "experimental/auto-review/src/index.ts:635"
+    },
+    {
+      "repo": "dsh",
+      "family": "DeepSeek 辅助网页搜索，独立 HTTP 模型调用",
+      "source": "web/web-search-deepseek/src/provider.ts:218–238"
+    },
+    {
+      "repo": "dsh",
+      "family": "实验 all-prompts 标题策略，复用标题执行器",
+      "source": "experimental/session-title-all-prompts-llm/src/index.ts:160–164"
+    },
+    {
+      "repo": "dsh",
+      "family": "Perplexity 辅助搜索模型HTTP",
+      "source": "web/web-search-perplexity/src/provider.ts:104",
+      "classification": "可选运行时插件；POST /chat/completions，非ctx.llm"
+    },
+    {
+      "repo": "dsh",
+      "family": "实验 DeepSeek 翻译模型调用",
+      "source": "experimental/translator/src/deepseek.ts:165",
+      "classification": "实验插件；prepareCall→prepared.stream(:188)，不是绕开LLM运行时"
+    },
+    {
+      "repo": "dsh",
+      "family": "匿名 Google/Bing 翻译服务",
+      "source": "experimental/translator/src/provider.ts:127",
+      "classification": "实验插件；普通翻译HTTP，不能断言是LLM"
+    },
+    {
+      "repo": "dsh",
+      "family": "Stagehand 浏览器SDK模型操作",
+      "source": "experimental/browser-use-stagehand-native/src/native.ts:101",
+      "classification": "实验插件；Stagehand.create(model)，act(:134)/observe(:142)/extract(:150)，内部模型提示由SDK拥有"
+    },
+    {
+      "repo": "dsh",
+      "family": "CUA native 外部工具SDK",
+      "source": "experimental/computer-use-cua-driver-native/src/index.ts:112",
+      "classification": "实验插件；callTool，未证实该驱动独立调用LLM"
+    },
+    {
+      "repo": "dsh",
+      "family": "Codex 外部子代理",
+      "source": "subagent/subagent-codex/src/wire.ts:322",
+      "classification": "可选运行时provider；turn/start，只能核实转交输入，外部最终提示未知"
+    },
+    {
+      "repo": "dsh",
+      "family": "Claude Code 外部子代理",
+      "source": "subagent/subagent-claude-code/src/run.ts:442",
+      "classification": "可选运行时provider；SDK prompt，外部最终提示未知"
+    },
+    {
+      "repo": "dsh",
+      "family": "ACP 外部子代理",
+      "source": "subagent/subagent-acp/src/run.ts:565",
+      "classification": "可选运行时provider；session.prompt，外部最终提示未知"
+    },
+    {
+      "repo": "dsh",
+      "family": "DSH SDK 外部子进程",
+      "source": "subagent/subagent-dsh-sdk/src/run.ts:333",
+      "classification": "可选运行时provider；child client.prompt，子进程自行组装请求"
+    },
+    {
+      "repo": "ZCode",
+      "family": "脚本workflow动态代理",
+      "source": "bootstrap/src/app/script-workflow-runtime.ts:301",
+      "classification": "运行时；buildAgentPrompt→childRuntime.executeTurn(:320)，复用核心循环"
+    },
+    {
+      "repo": "ZCode",
+      "family": "workflow facade 代理",
+      "source": "bootstrap/src/app/workflow-facade.ts:116",
+      "classification": "运行时；childRuntime.executeTurn，不能重复算独立provider"
+    },
+    {
+      "repo": "ZCode",
+      "family": "专家workflow phase提示策略",
+      "source": "core/src/workflow/expert/phase-runner.ts:97",
+      "classification": "运行时；buildPhasePrompt→agentRunner.run(:56)"
+    },
+    {
+      "repo": "ZCode",
+      "family": "scheduler node提示策略",
+      "source": "core/src/workflow/scheduler/node-runner.ts:131",
+      "classification": "运行时；buildPrompt→runtime.runner.run(:90)"
+    }
+  ],
+  "notes": [
+    "这是对原172项的保守处置清单；未逐项证实的项明确标未证实，绝不表示能力不存在。",
+    "system_prompt/developer_prompt/材料语义分类不是源码架构，应以两仓真实接口重排。",
+    "planning_prompt 本轮未找到同名独立调用family；review 有 dsh experimental/auto-review；verification 有 ZCode target-completion-verification。",
+    "独立调用 family 的公共接口可由更多业务触发，本表不是按函数名推断业务全部场景。",
+    "dsh MCP resources 已实现；MCP prompts 本轮未检出，不能把协议能力直接算项目能力。",
+    "ZCode title-generation-sidecar 同时用于 session_title 与 goal_summary_title。",
+    "排除 tests、test-support、fixtures、demo、benchmark 作为产品调用依据；模型列表发现 GET /models 和附件上传亦不是生成调用。",
+    "外部agent/Stagehand内部最终提示不在本轮已读源码边界，必须标为外部组装，禁止推测补齐。"
+  ],
+  "scope": "旧页172项的语义处置追溯，不是完整新架构清单，也不代表172项均已深入验证；事实总清单以两仓专项源码审计为准。"
+}

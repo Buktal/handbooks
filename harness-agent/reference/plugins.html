@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="插件解剖速查表：清单字段与约定目录、能力轴与分发轴、一盒多方言实锤、跨 harness 三层判断法。可打印。">
+<title>速查 · 插件解剖</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="site-brand" href="../index.html" aria-label="返回 Harness Agent 手册">
+      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M11 10v16m14-16v16M11 18h14" fill="none" stroke="white" stroke-width="2.5"/><circle cx="18" cy="18" r="3" fill="white"/></svg>
+      <span>Harness Agent</span>
+    </a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <a class="crumb" href="../lessons/0002-plugin-dissection.html">课程 0002</a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <span class="crumb">插件解剖速查表</span>
+    <span class="spacer"></span>
+    <button class="icon-button" id="theme-toggle" type="button"></button>
+  </div>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main class="lesson-body" id="main-content">
+<p class="lesson-meta">参考页 · 打印友好 · 来自 <a href="../lessons/0002-plugin-dissection.html">课程 0002</a> · 2026-10-16</p>
+<h1 class="lesson-title">插件解剖速查表<span>清单声明入口，能力长在目录里</span></h1>
+
+<h2><span class="no">一</span>装配规则：约定优于配置</h2>
+<ol>
+  <li><strong>约定目录自动发现</strong>：装配器扫 <code>skills/</code>、<code>commands/</code>、<code>agents/</code>、<code>hooks/hooks.json</code>、<code>.mcp.json</code>——不写清单也会装。</li>
+  <li><strong>清单（<code>.claude-plugin/plugin.json</code>）= 身份 ＋ 显式指针</strong>：<code>name/version/description</code> 给身份；能力字段在默认约定不够用时覆盖（多方言共存时指认哪份归谁，如 postman 的 <code>"mcpServers": "./mcp.claude-code.json"</code>），或白名单式裁剪（mattpocock 显式列 27 项）。</li>
+  <li><strong>清单和约定都没提的文件不挂载</strong>：README、<code>node_modules</code>、<code>dist/</code> 只是支撑或填充，不产生入口。</li>
+</ol>
+<div class="table-wrap"><table>
+  <thead><tr><th>能力</th><th>本体</th><th>装进 harness 变成</th><th>每轮上下文代价</th></tr></thead>
+  <tbody>
+    <tr><td>skill</td><td><code>skills/*/SKILL.md</code></td><td>按需加载技能 ＋ 斜杠命令（<code>/插件名:技能</code>）</td><td>名字＋描述常驻；正文用时才载</td></tr>
+    <tr><td>command</td><td><code>commands/*.md</code></td><td>斜杠命令</td><td>同上</td></tr>
+    <tr><td>agent</td><td><code>agents/*.md</code></td><td>可委托的子代理人格</td><td>同上</td></tr>
+    <tr><td>hook</td><td><code>hooks/hooks.json</code></td><td>生命周期钩子（SessionStart、编辑后…）</td><td>不占上下文，触发即运行</td></tr>
+    <tr><td>MCP</td><td><code>.mcp.json</code> 或指针</td><td>工具服务器连接（进程常驻）</td><td>工具表按 MCP 规则注入</td></tr>
+  </tbody>
+</table></div>
+
+<h2><span class="no">二</span>两个轴：能力 × 分发</h2>
+<p><strong>skill / 子代理 / MCP / hook / 命令是能力形态</strong>（各挂进 harness 不同子系统）；<strong>plugin 是分发容器</strong>——把任意几样打成一个可安装、可更新、可卸载的单元。本机四个活体样本：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>插件</th><th>实际装了什么</th><th>入口</th></tr></thead>
+  <tbody>
+    <tr><td>mattpocock-skills 1.3.1</td><td>27 个技能（纯 markdown 盒，清单显式列举）</td><td><code>/mattpocock-skills:teach</code></td></tr>
+    <tr><td>postman 2.0.1</td><td>MCP 服务器 ＋ 技能 ＋ SessionStart hook</td><td>MCP 工具、会话开头注入</td></tr>
+    <tr><td>sonarqube 2.6.0</td><td>hook ＋ 子代理 ＋ 技能（清单只声明 hooks，余靠约定发现）</td><td><code>sonarqube:sonarqube-reviewer</code></td></tr>
+    <tr><td>claude-hud 0.11.2</td><td>2 个斜杠命令（statusline 脚本由命令写进 settings 生效）</td><td><code>/claude-hud:setup</code></td></tr>
+  </tbody>
+</table></div>
+<p>两条附则：能力不是免费的——每个可自主调用的入口<strong>名字＋描述每轮占上下文</strong>（官方口径），MCP 进程常驻，插件代码<strong>以你的权限运行</strong>；能力也不一定靠挂载——claude-hud 式「命令帮你改配置」是另一条生效路径。</p>
+
+<h2><span class="no">三</span>跨 harness 三层判断法（一盒多方言实锤）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>层</th><th>统一程度</th><th>证据</th></tr></thead>
+  <tbody>
+    <tr><td>MCP</td><td>唯一开放协议，真统一</td><td>modelcontextprotocol.io；postman 一份服务器五家接线</td></tr>
+    <tr><td>markdown 能力文件</td><td>事实趋同，格式已开放</td><td>SKILL.md（agentskills.io）；postman 的 skills/ 五家共用</td></tr>
+    <tr><td>plugin 打包</td><td>各家方言，绑定装配器</td><td>postman 带 .claude/.codex/.cursor/.factory/.kimi 五方言清单＋五份 mcp.*.json；sonarqube 另有 .github/plugin（Copilot）、gemini-extension.json、.cursor-plugin，其 codex 清单含 interface 块（品牌色/图标/默认提示——宿主 UI 元数据，方言特有）；ZCode 兼容 .claude-plugin（bootstrap/src/plugins.ts）；dsh 一切皆 Cordis 插件</td></tr>
+  </tbody>
+</table></div>
+<p>类比：<strong>USB 可以统一，主板布线不可统一</strong>。能力本体一份编写、多宿主复用，方言成本被压缩到清单层。</p>
+
+<h2><span class="no">四</span>磁盘布局（本机）</h2>
+<ul>
+  <li><code>~/.claude/plugins/marketplaces/&lt;名&gt;/</code>：市场目录的克隆——<code>.claude-plugin/marketplace.json</code> 列出有哪些插件、从哪拉取（目录册，不是商店）。</li>
+  <li><code>~/.claude/plugins/cache/&lt;市场&gt;/&lt;插件&gt;/&lt;版本&gt;/</code>：拉取下来的插件实体（版本化缓存）。</li>
+  <li>同在 <code>.claude-plugin/</code> 下：<code>marketplace.json</code>（市场级：列插件）vs <code>plugin.json</code>（插件级：装箱单）——一个目录册、一个装箱单。</li>
+</ul>
+
+<h2><span class="no">五</span>术语</h2>
+<dl class="glossary">
+  <dt>清单 <span class="en">manifest</span></dt><dd><code>.claude-plugin/plugin.json</code>——插件的身份与显式指针；装配的「作者声明」半边，另半边是约定目录。</dd>
+  <dt>约定优于配置 <span class="en">convention over configuration</span></dt><dd>目录即声明：技能放 <code>skills/</code> 就会被发现，无需在清单里逐项登记；清单字段用于覆盖默认或裁剪。</dd>
+  <dt>市场 <span class="en">marketplace</span></dt><dd>带 <code>marketplace.json</code> 的目录册：列出插件及拉取地址；<code>/插件市场名:插件名</code> 安装（如 postman@claude-plugins-official）。</dd>
+  <dt>能力轴 / 分发轴</dt><dd>skill/子代理/MCP/hook/命令是能力形态（挂进哪个子系统）；plugin 是分发容器（礼盒）。两轴正交。</dd>
+  <dt>SKILL.md</dt><dd>技能本体：带 frontmatter（name＋description 常驻上下文）的 markdown 指令文件；格式已在 agentskills.io 开放，跨 harness 事实标准。</dd>
+  <dt>方言清单 <span class="en">dialect manifest</span></dt><dd>同一插件为不同宿主装配器准备的多份清单（.claude-plugin / .codex-plugin / .cursor-plugin…），字段集随宿主扩展（如 codex 的 interface UI 块）。</dd>
+</dl>
+
+<nav class="chapter-navigation">
+  <a href="../lessons/0002-plugin-dissection.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><div><span>返回</span><strong>课程 0002 · 插件解剖</strong></div></a>
+  <a class="next-chapter" href="../index.html#ch8"><div><span>母题</span><strong>手册第 8 章 · 扩展生态</strong></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+</nav>
+</main>
+
+<footer class="site-footer">
+  <div class="page-width">
+    <div><strong>Harness Agent · 参考</strong><span>插件解剖速查表 —— 清单声明入口，能力长在目录里。</span></div>
+    <p>事实口径见官方文档（code.claude.com/docs/en/plugins）。<a href="../index.html">返回手册 ↑</a></p>
+  </div>
+</footer>
+</body>
+</html>

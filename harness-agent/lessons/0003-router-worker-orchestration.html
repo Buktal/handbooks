@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="课程 0003：用 dsh-superagent 原型读懂 Router/Worker 编排——Router 不拆任务只判定，Worker 不认领由宿主派工，双方不直接通讯全靠宿主中转。">
+<title>0003 · Router/Worker 编排：判定、派工与中转</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="site-brand" href="../index.html" aria-label="返回 Harness Agent 手册">
+      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M11 10v16m14-16v16M11 18h14" fill="none" stroke="white" stroke-width="2.5"/><circle cx="18" cy="18" r="3" fill="white"/></svg>
+      <span>Harness Agent</span>
+    </a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <a class="crumb" href="../index.html#ch7">手册第 7 章</a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <span class="crumb">课程 0003 · Router/Worker 编排</span>
+    <span class="spacer"></span>
+    <button class="icon-button" id="theme-toggle" type="button"></button>
+  </div>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main class="lesson-body" id="main-content">
+<p class="lesson-meta">课程 0003 · 对应 <a href="../index.html#ch7">手册第 7 章子智能体</a>与 <a href="../index.html#ch10">第 10 章 dsh</a> · 约需 15 分钟 · 2026-11-03</p>
+<h1 class="lesson-title">Router/Worker 编排：三件事都不在你以为的位置<span>判定代替拆分 · 派工代替认领 · 中转代替直连</span></h1>
+<p class="lead">读 <a href="https://github.com/deepseek-ai/dsh-superagent-prototype">dsh-superagent</a>（DeepSeek Harness 团队的研究原型，随设计文章《Exploring Super-agent Design》发布）时，最容易带着通用多智能体框架的直觉问出三个问题：Router 怎么拆任务？Worker 怎么认领？两者怎么通讯？本课的答案恰好是三个「不」——<strong>Router 不拆任务、Worker 不认领、双方不直接通讯</strong>。学完的检验标准：能对着下图给同事讲清一次请求从 GitHub 评论到 PR 的完整旅程，且每一站都说得出代码依据。</p>
+
+<h2 id="names"><span class="no">一</span>先对齐名字：你说的 Router / Worker，仓库里叫什么</h2>
+<p>这个原型的文档刻意不用「Router/Worker」当正式术语（那是设计文章与新闻报道的叫法），域模型里的正式名字是「主 Session / 执行器 Session」。三层名字对照：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>你说的</th><th>仓库正式术语</th><th>代码 / 提示词名</th><th>运行形态</th></tr></thead>
+  <tbody>
+    <tr><td>Router</td><td>主 Session（Main Session）</td><td><code>orchestrator</code></td><td>一个持久 DSH Session，预设 <code>dsh-superagent-router</code>（src/app/sessions.ts:48）</td></tr>
+    <tr><td>Worker</td><td>执行器 Session（Executor Session）</td><td><code>worker</code></td><td>每张工单一个持久 Session，id 固定为 <code>worker-&lt;ticketId&gt;</code>（src/executor/dsh.ts:24）</td></tr>
+    <tr><td>任务</td><td>工单（Ticket）</td><td><code>ticket</code></td><td>「一单位被授权的工作」，SQLite 里一行</td></tr>
+    <tr><td>（无对应）</td><td>宿主（host）</td><td>本插件 TypeScript 代码</td><td>Engine＋Effects 队列＋SQLite，两个 Session 之外的一切规则都在这</td></tr>
+  </tbody>
+</table></div>
+<p>关键的结构事实先钉住：<strong>Router 和 Worker 都是 DeepSeek Harness 的普通 Session（同一类 agent 会话），谁也不包含谁</strong>；它们中间站着一个非 LLM 的宿主——一段跑在 DSH 之上的 TypeScript 插件代码。整个系统只有这一个「账本」，下面三节分别看三个问题在账本两侧的真实答案。</p>
+
+<figure class="diagram-fig">
+<div class="table-wrap">
+<svg viewBox="0 0 830 622" role="img" aria-label="dsh-superagent 全景数据流：人的消息经宿主 Source 与 Eval 送到 Router，Router 判定后建 Ticket 并派工给 Worker，Worker 的报告经宿主回注 Router、结果经 Channel 直达人" style="min-width:700px;width:100%;height:auto">
+  <style>
+    .d-band{fill:var(--bg-soft);stroke:var(--border-strong);stroke-width:1.2}
+    .d-box{fill:var(--svg-fill);stroke:var(--svg-line);stroke-width:1.3}
+    .d-strong{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+    .d-edge{stroke:var(--svg-line);stroke-width:1.6;fill:none;marker-end:url(#arr)}
+    .d-back{stroke:var(--accent);stroke-width:1.6;fill:none;stroke-dasharray:5 4;marker-end:url(#arrA)}
+    .d-t{font:650 13.5px var(--font-body);fill:var(--heading)}
+    .d-s{font:400 11.5px var(--font-body);fill:var(--fg-muted)}
+    .d-l{font:400 11px var(--font-body);fill:var(--fg-subtle)}
+    .d-bt{font:650 13px var(--font-body);fill:var(--heading)}
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--svg-line)"/></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker>
+  </defs>
+
+  <rect class="d-band" x="178" y="34" width="612" height="570" rx="14"/>
+  <text class="d-bt" x="210" y="60">宿主 · TypeScript 插件（跑在 DeepSeek Harness 上）</text>
+  <text class="d-s" x="210" y="78">Engine 唯一写者 · Effects 持久队列 · SQLite 账本</text>
+
+  <rect class="d-box" x="16" y="94" width="140" height="56" rx="9"/>
+  <text class="d-t" x="86" y="117" text-anchor="middle">人</text>
+  <text class="d-s" x="86" y="136" text-anchor="middle">GitHub Issue · 飞书</text>
+  <line class="d-edge" x1="156" y1="122" x2="206" y2="122"/>
+  <text class="d-l" x="181" y="112" text-anchor="middle">评论 / 消息</text>
+
+  <rect class="d-box" x="206" y="94" width="180" height="56" rx="9"/>
+  <text class="d-t" x="296" y="117" text-anchor="middle">Source 来源</text>
+  <text class="d-s" x="296" y="136" text-anchor="middle">事件 → Trigger 触发</text>
+  <line class="d-edge" x1="386" y1="122" x2="426" y2="122"/>
+
+  <rect class="d-box" x="426" y="94" width="180" height="56" rx="9"/>
+  <text class="d-t" x="516" y="117" text-anchor="middle">Eval 评估</text>
+  <text class="d-s" x="516" y="136" text-anchor="middle">准入 gate ＋ 研判</text>
+
+  <path class="d-edge" d="M516,150 V172 H386 V196"/>
+  <text class="d-l" x="524" y="166">候选卡片 · steer 注入</text>
+
+  <rect class="d-strong" x="246" y="196" width="280" height="76" rx="9"/>
+  <text class="d-t" x="386" y="221" text-anchor="middle">Router · 主 Session</text>
+  <text class="d-s" x="386" y="240" text-anchor="middle">代码名 orchestrator</text>
+  <text class="d-s" x="386" y="258" text-anchor="middle">预设 dsh-superagent-router</text>
+  <text class="d-s" x="566" y="212">orchestrator_route 四选一：</text>
+  <text class="d-s" x="566" y="230">accept · attach · stop · ignore</text>
+  <text class="d-s" x="566" y="248">≤30 词注记 · 禁实现计划</text>
+
+  <line class="d-edge" x1="386" y1="272" x2="386" y2="316"/>
+  <text class="d-l" x="396" y="298">accept</text>
+
+  <rect class="d-box" x="246" y="316" width="280" height="64" rx="9"/>
+  <text class="d-t" x="386" y="341" text-anchor="middle">Ticket 工单 ＋ Mandate 授权</text>
+  <text class="d-s" x="386" y="360" text-anchor="middle">＋ Assignment 派工 ＋ 订阅</text>
+  <text class="d-s" x="386" y="376" text-anchor="middle">（一次 accept 原子创建）</text>
+
+  <line class="d-edge" x1="386" y1="380" x2="386" y2="416"/>
+
+  <rect class="d-box" x="246" y="416" width="280" height="56" rx="9"/>
+  <text class="d-t" x="386" y="439" text-anchor="middle">launch 效果（Effects 队列）</text>
+  <text class="d-s" x="386" y="458" text-anchor="middle">占槽 → prepare → 建会话 → 派单</text>
+
+  <line class="d-edge" x1="386" y1="472" x2="386" y2="512"/>
+
+  <rect class="d-strong" x="246" y="512" width="280" height="76" rx="9"/>
+  <text class="d-t" x="386" y="537" text-anchor="middle">Worker · 执行器 Session</text>
+  <text class="d-s" x="386" y="556" text-anchor="middle">worker-&lt;ticketId&gt; · 独立 worktree 目录</text>
+  <text class="d-s" x="386" y="574" text-anchor="middle">预设 dsh-superagent-worker · 全套编码工具</text>
+
+  <path class="d-back" d="M526,550 H672 V234 H526"/>
+  <text class="d-l" x="688" y="400" text-anchor="middle" transform="rotate(-90 688 400)">报告 / 问题 · relay 效果回注（steer）</text>
+
+  <path class="d-back" d="M246,550 H156"/>
+  <text class="d-l" x="200" y="540" text-anchor="middle">Outbox · reply 效果</text>
+
+  <rect class="d-box" x="16" y="512" width="140" height="76" rx="9"/>
+  <text class="d-t" x="86" y="537" text-anchor="middle">人</text>
+  <text class="d-s" x="86" y="556" text-anchor="middle">收到 PR / 评论 / 回复</text>
+  <text class="d-s" x="86" y="574" text-anchor="middle">（Channel 直达，不经 Router）</text>
+</svg>
+</div>
+<figcaption>一次请求的完整旅程。注意图里<strong>没有任何一根箭头直接连着 Router 和 Worker</strong>——所有箭头都穿过宿主；返回路径（虚线）有两条：报告走 relay 回注 Router，结果走 Channel 直达人。仓库自己的域模型图见 docs/001-domain.md。</figcaption>
+</figure>
+
+<h2 id="q1"><span class="no">二</span>Router 怎么拆分任务？——它不拆，它判定</h2>
+<p>带着「Router 负责把大任务分解成子任务」的预期来读，会发现提示词里到处是相反的禁令：</p>
+<blockquote><p>Workers investigate and implement; never add implementation plans.（worker 负责调研与实现；绝不添加实现计划）——prompts/orchestrator.md:4</p></blockquote>
+<blockquote><p>Do not expand a request's scope, add implementation plans, acceptance criteria or policy checklists: workers derive requirements from the original source.（不要扩大请求范围、不要加实现计划/验收标准/检查清单：需求由 worker 从原始来源自行推导）——prompts/dispatch.md:14</p></blockquote>
+<p>Router 对每张「候选卡片」（一批到达的 Trigger）只做<strong>四选一的路由判定</strong>（prompts/dispatch.md:6），唯一的工具是 <code>orchestrator_route</code>（一次调用可带 1–20 条判定，src/app/tools/main.ts:127）：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>判定</th><th>含义</th><th>宿主动作</th></tr></thead>
+  <tbody>
+    <tr><td><code>accept</code></td><td>新工作，接单</td><td>原子创建 Ticket＋Mandate＋首个 Assignment＋订阅＋致谢回执（docs/007-architecture.md「Main Session · decide」行）</td></tr>
+    <tr><td><code>attach</code></td><td>消息明确指向某张已有工单</td><td>转给那张 Ticket 的 worker 当后续处理；已结束的工单原授权直接复活</td></tr>
+    <tr><td><code>stop</code></td><td>允许的发送者要求停止</td><td>结束工单、撤回授权</td></tr>
+    <tr><td><code>ignore</code></td><td>普通讨论，不是工作</td><td>记录在案，不建单</td></tr>
+  </tbody>
+</table></div>
+<p>判定的产出也不是任务分解，而是一份<strong>原样转发</strong>：Router 只附上原始 Trigger 的引用＋至多 30 词的路由注记（「只许写路由背景或明确的人工约束，不许写实现指令」，dispatch.md:47-48）。文档举的例子很形象：有人问「能不能加个暗色模式？」，到达 worker 的就该是这句原话和它的出处链接——<strong>不许带上 Router 挑的配色方案或维护计划</strong>（dispatch.md:40-41）。</p>
+<p>那「拆分」发生在哪？两个地方，都不在 Router：<strong>其一</strong>，粒度单位是「一个请求 = 一张 Ticket」，多个请求天然是多张工单（一个 Thread 可挂多张，docs/001-domain.md「Rejected concepts」还专门拒绝了「每 Thread 至多一张活工单」）；<strong>其二</strong>，单张工单内部要不要并行拆解，是 Worker 自己的事——它有完整的 subagent 工具（worker 预置含 <code>tool-subagent</code>，cordis.patch.yml），子代理跑 DSH 的 standard 预设（docs/003-execution.md）。</p>
+<div class="callout">
+  <div class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>分工不只写在提示词里，还焊在工具面里</div>
+  <p>Router 的预设 <code>dsh-superagent-router</code>（cordis.patch.yml:125-193）里<strong>干脆没有</strong> subagent、文件写入（tool-fs 配了 write:false, edit:false）、web 搜索、todo 工具——它物理上做不了技术工作；Worker 的预设才有全套文件读写、搜索、shell、子代理。角色分工 = 提示词约束 ＋ 工具可用性双层落实，这正是手册第 6 章「fail-closed」哲学的编排版：<strong>与其祈祷模型不动手，不如让它无手可动</strong>。</p>
+</div>
+
+<h2 id="q2"><span class="no">三</span>Worker 怎么认领执行？——不认领，宿主派工</h2>
+<p>这里没有队列竞争、没有 worker 抢注。accept 事务提交的瞬间，Assignment（派工绑定）就已经写在 SQLite 里了；把它变成一个活生生的 Session，是宿主 <code>launch</code> 效果的五步流水（src/executor/dsh.ts:424-470）：</p>
+<ol>
+  <li><strong>占槽</strong>：<code>WorkerSlots.reserve()</code> 预约一个并发槽位——上限 <code>maxWorkers</code>，人的消息可以额外超编一个槽、且优先于新启动（dsh.ts:171-199、306-309），所以新工作永远挤不掉人的追问；</li>
+  <li><strong>prepare</strong>：工单目录不存在则跑 prepare 命令（典型是 <code>git worktree</code> 建独立检出，docs/003-execution.md「Preparing a Ticket directory」），10 分钟超时；</li>
+  <li><strong>ensure</strong>：<code>sessions.ensure(worker-&lt;ticketId&gt;, 目录, 标题, 'worker')</code> 创建或复用一个持久 Session（src/app/sessions.ts:138-155）；</li>
+  <li><strong>派单</strong>：发出第一条消息——工单标题＋至多 1500 字派工文本＋原始 Trigger 卡片，模式 <code>queue</code>（dsh.ts:460-466）；</li>
+  <li><strong>记账</strong>：<code>engine.assignmentStarted()</code> 把「派工已启动」写回账本，后续 Input 开始投递。</li>
+</ol>
+<p>Worker 拿到活之后的工具面：6 个业务工具（<code>orchestrator_read / ack / report / thread_unrelated / thread_follow / trigger_handback</code>，docs/007-architecture.md「Executor tools」）＋ DSH 的全套编码工具。干完一轮就用 <code>orchestrator_report</code> 上报六种状态之一：<code>progress / waiting / ready / blocked / failed / dropped</code>（docs/001-domain.md 术语表）。注意绑定关系的方向：<strong>不是 Worker 拥有工单，是工单拥有 Assignment</strong>——同一张工单可以有先后多个 Assignment（重试、重启都换新 Assignment，Session 和目录不变），Worker 挂了换人接着干，账目不断。</p>
+
+<h2 id="q3"><span class="no">四</span>Router 跟 Worker 怎么通讯？——不直连，宿主中转，谁也不等谁</h2>
+<p>两个 Session 之间没有专线。所有消息都经宿主的 <strong>Effects 持久队列</strong>中转——六种效果（<code>assessment / launch / delivery / relay / notice / reply</code>，docs/007-architecture.md「Effects」表），全部<strong>先写 SQLite 再执行</strong>、按 requestId 幂等、失败指数退避重试，所以进程重启也不丢消息。方向拆开看：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>方向</th><th>机制</th><th>投递方式</th></tr></thead>
+  <tbody>
+    <tr><td>宿主 → Router</td><td>候选卡片（assessment）、worker 报告/追问（relay）、领域事件（notice）</td><td><code>steer</code>：注入<strong>当前轮</strong>；notice 用 <code>inject</code> 注入但<strong>不唤醒</strong>（sessions.ts:162-186）</td></tr>
+    <tr><td>Router → Worker</td><td>派单与后续 Input 走 delivery 效果；Router 能主动给的只有 ≤100 词的 note（<code>orchestrator_ticket_note</code>，明言「给上下文，不给授权」，004-prompts.md）</td><td>首条 <code>queue</code>（排进下一轮），后续 <code>steer</code>（dsh.ts:342、466）</td></tr>
+    <tr><td>Worker → Router</td><td>报告与问题经 relay 效果回注：问题立即转发、普通进展只记在 Ticket 上、其余报告转发（src/app/notices.ts「reportRelay」，docs/007）</td><td><code>steer</code>，且保序（sessions.ts:104）</td></tr>
+    <tr><td>Worker → 人</td><td>结果直接走 Channel（Outbox → GitHub 评论 / 飞书回复），<strong>根本不经 Router</strong></td><td><code>reply</code> 效果，每会话内保序、失败退避</td></tr>
+  </tbody>
+</table></div>
+<p>三种投递模式值得背下来——<code>queue</code>（排队进下一轮）、<code>steer</code>（插入当前正在跑的轮次）、<code>inject</code>（写进收件箱但不唤醒）——这是「消息怎么到达一个正在干活的 agent」的完整答案谱系，跟手册第 5 章的 system-reminder 尾部注入是同一个问题的不同解。</p>
+<p>另一半同样重要：<strong>Router 从不等待</strong>。它的提示词明令「报告、后续通知、新候选、后台任务结束都会作为消息自动到达：绝不要用 sleep、轮询或 job 等待它们；没事可做就结束本轮」（orchestrator.md:16），宿主还配了 <code>noWait</code> 硬护栏拒绝 sleep 与长等待（sessions.ts「noWait guard」）。两个 Session 都是「事件来了被唤醒、干完就睡」的被动执行器——<strong>等待这个动作被从 agent 手里收走，交还给宿主的调度器</strong>。</p>
+
+<h2 id="why"><span class="no">五</span>为什么这样设计：账本在宿主，Session 只是嘴和手</h2>
+<p>三个「不」背后是同一条原则的三个投影：<strong>两个 LLM Session 都被当成可丢弃、可重启的执行器；全部状态与规则收拢在非 LLM 的宿主里</strong>。Engine 是 Ticket、Assignment、Decision 的唯一写者（docs/007「One writer per state」），Session 挂了、模型换了、进程重启了，账本还在，换一个 Session 接着跑（重启恢复路径：dsh.ts「resume()」）。这其实就是学习档案里那条 LR-0005 口径——「账本在 harness，模型只见字节」——从单 agent 放大到一支 agent 团队的样子。</p>
+<p>「Router 不拆任务」也顺着这条原则：拆分需要读代码、试运行的技术判断，而技术判断必须发生在拥有全套工具和工作目录的一侧（Worker）；让 Router 拆，就得给 Router 发工具，角色隔离就破了。对照你已熟悉的 Claude Code 子代理（手册第 7 章），差异一目了然：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>维度</th><th>Claude Code 子代理（Task 工具）</th><th>dsh-superagent Router/Worker</th></tr></thead>
+  <tbody>
+    <tr><td>关系</td><td>父子：父会话内派生，子随父终</td><td>对等：两个独立持久 Session，各有各的预设</td></tr>
+    <tr><td>生命周期</td><td>一次工具调用的长度</td><td>工单的长度；跨进程重启可恢复</td></tr>
+    <tr><td>账本</td><td>父会话的上下文</td><td>宿主 SQLite，Engine 唯一写者</td></tr>
+    <tr><td>通讯</td><td>工具调用的返回值</td><td>Effects 队列中转（relay / delivery / notice）</td></tr>
+    <tr><td>并发控制</td><td>由父会话自行决定</td><td>WorkerSlots 槽位，人的消息永远优先</td></tr>
+    <tr><td>适合的尺度</td><td>一次会话内的并行子任务</td><td>长周期、跨重启、面向整个团队的工作流</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="quiz"><span class="no">六</span>自测：检索练习</h2>
+<div class="quiz" data-quiz="quiz1"></div>
+<script type="application/json" id="quiz1">
+{
+  "title": "课程 0003 · 检索练习",
+  "questions": [
+    {
+      "q": "Router（主 Session）对一条新请求的实际动作是？",
+      "options": ["对候选做四选一路由判定", "把请求拆成子任务清单下发", "读源码评估技术工作量", "顺手实现其中最小的一块"],
+      "answer": 0,
+      "explain": "四选一 = accept/attach/stop/ignore（dispatch.md:6），且预设里没有文件写、web 与 subagent，物理上做不了技术工作。"
+    },
+    {
+      "q": "Worker Session 是怎么拿到任务的？",
+      "options": ["在队列里抢先认领", "主动向路由器讨活", "由宿主 launch 派工", "轮询数据库领工单"],
+      "answer": 2,
+      "explain": "accept 时 Assignment 已写入 SQLite；宿主 launch 效果五步（占槽→prepare→建会话→派单→记账）把它推给 worker-<ticketId>，不存在 worker 主动认领。"
+    },
+    {
+      "q": "Worker 的报告如何到达 Router？",
+      "options": ["两会话点对点直连互通", "经宿主 relay 效果中转", "写进 PR 描述等它来读", "由人的消息顺路捎带回去"],
+      "answer": 1,
+      "explain": "报告与问题经 Effects 的 relay 效果以 steer 模式注入 Router 当前轮；问题立即转发、普通进展只记在 Ticket 上（notices.ts reportRelay）。"
+    },
+    {
+      "q": "为什么 Router 预设里干脆没有 subagent 与文件写工具？",
+      "options": ["出于安装包体积的精简", "那些工具还没开发完成", "防提示注入的单一手段", "角色分工在工具面焊死"],
+      "answer": 3,
+      "explain": "提示词禁令（never add implementation plans）之上再加工具面禁用（write:false、无 subagent）：判断力不可靠时，让角色物理上不可越界——fail-closed 的编排版。"
+    }
+  ]
+}
+</script>
+
+<h2 id="more"><span class="no">七</span>延伸阅读与提问</h2>
+<p><strong>主推荐</strong>（本课几乎全部事实的出处）：仓库自带的编号文档链 <a href="https://github.com/deepseek-ai/dsh-superagent-prototype">deepseek-ai/dsh-superagent-prototype</a> 的 docs/000–008——从 001 域模型（概念表＋术语表）到 003 执行、007 架构（类与文件索引），是罕见的高质量自文档；本地走读基线为提交 e96d508（2026-10-31）。README 提到的设计文章《Exploring Super-agent Design: Towards a More Autonomous Agent System》讨论了部分未实现的方向，读本仓时勿混入。</p>
+<ul>
+  <li>prompts/ 目录原文（orchestrator.md / dispatch.md / worker.md / admission.md）——看「角色分工如何写成提示词」的第一手材料</li>
+  <li>手册 <a href="../index.html#ch7">第 7 章子智能体</a>（父子代理对照的另一极）与 <a href="../index.html#ch10">第 10 章 dsh 走读</a>（本原型正是跑在它之上的插件）</li>
+  <li><a href="https://www.marktechpost.com/2026/11/01/deepseek-dsh-superagent-router-worker-coding-agent">MarkTechPost 对本仓的报道</a>（Router/Worker 叫法的来源之一）</li>
+</ul>
+<div class="callout tip">
+  <div class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M6 6l1.5 1.5m9 9L18 18M6 18l1.5-1.5m9-9L18 6"/><circle cx="12" cy="12" r="4"/></svg>家庭作业：三条检索任务（下次会话对答案）</div>
+  <p>① 打开 src/app/tools/main.ts，找到 <code>orchestrator_route</code> 的 RouteItem schema，列出 accept 的必填字段；② 打开 src/app/notices.ts 的 <code>reportRelay</code>，验证「问题立即转发、普通进展留在 Ticket」两条分支各在哪几行；③ 开放题：如果给 Router 预设也装上 subagent，这套架构里最先坏掉的是什么？（提示：联系「等待被收走」与第 7 章父子代理的生命周期绑定。）</p>
+</div>
+<div class="callout tip">
+  <div class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3.5v.01"/></svg>随时提问</div>
+  <p>任何一步卡住——「Mandate 和 Assignment 到底差在哪」「为什么工单结束后订阅还留着」「Effects 队列和消息队列是一个东西吗」——直接回到 agent 会话提问。agent 是你的私人教师，追问不收费。</p>
+</div>
+
+<nav class="chapter-navigation">
+  <a href="../lessons/0002-plugin-dissection.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><div><span>上一课</span><strong>0002 · 插件解剖</strong></div></a>
+  <a class="next-chapter" href="../index.html#ch7"><div><span>下一站</span><strong>手册第 7 章 · 子智能体</strong></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+</nav>
+</main>
+
+<footer class="site-footer">
+  <div class="page-width">
+    <div><strong>Harness Agent · 课程</strong><span>0003 Router/Worker 编排 —— 判定代替拆分，派工代替认领，中转代替直连。</span></div>
+    <p>卡住随时回 agent 会话提问。<a href="../index.html">返回手册 ↑</a></p>
+  </div>
+</footer>
+
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

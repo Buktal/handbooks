@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="课程 0002：插件解剖——用你机器上真实安装的四个插件，读懂 plugin.json 清单、约定目录与跨 harness 方言。">
+<title>0002 · 插件解剖：拆开你正在用的礼物盒</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="site-brand" href="../index.html" aria-label="返回 Harness Agent 手册">
+      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M11 10v16m14-16v16M11 18h14" fill="none" stroke="white" stroke-width="2.5"/><circle cx="18" cy="18" r="3" fill="white"/></svg>
+      <span>Harness Agent</span>
+    </a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <a class="crumb" href="../index.html#ch8">手册第 8 章</a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <span class="crumb">课程 0002 · 插件解剖</span>
+    <span class="spacer"></span>
+    <button class="icon-button" id="theme-toggle" type="button"></button>
+  </div>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main class="lesson-body" id="main-content">
+<p class="lesson-meta">课程 0002 · 对应 <a href="../index.html#ch8">手册第 8 章扩展生态</a> · 约需 15 分钟 · 2026-10-16</p>
+<h1 class="lesson-title">插件解剖：拆开你正在用的礼物盒<span>清单声明入口，能力长在目录里</span></h1>
+<p class="lead">本课只做一件事：把「plugin = 礼盒」从比喻变成可操作的读法。学完的检验标准——打开任何一个插件目录，30 秒内说出<strong>它往你的 harness 里装了什么、每样装在哪</strong>。</p>
+
+<h2 id="evidence"><span class="no">一</span>证据先行：这个学习会话里就有两个插件时刻</h2>
+<p><strong>时刻一</strong>：本课是怎么来的？你输入的 <code>/mattpocock-skills:teach</code>——这个斜杠命令来自 <strong>mattpocock-skills 插件</strong>，装在你的 <code>~/.claude/plugins/</code> 里。你此刻正在用一个插件学习「插件是什么」。</p>
+<p><strong>时刻二</strong>：本次会话启动的一瞬间，上下文里被注入了一段「You have the Postman plugin…」的提醒——那是 <strong>postman 插件的 hooks</strong> 在会话启动事件上自动执行的。你没做任何事，它自己发生了。</p>
+<p>这两个时刻正好展示插件的两种典型能力入口：<strong>斜杠命令（你主动调）</strong>与<strong>生命周期钩子（它自动跑）</strong>。下面把你机器上真实安装的四个插件全拆开。</p>
+
+<h2 id="manifest"><span class="no">二</span>plugin.json = 装箱单，但它不是全部</h2>
+<p>每个插件目录里都有一份清单（manifest），位置固定在 <code>.claude-plugin/plugin.json</code>。看你机器上三份真实清单的核心部分（删减至骨架）：</p>
+<pre><code><span class="syntax-comment">// mattpocock-skills 1.3.1 —— 纯技能盒：显式列举 27 项</span>
+{ "name": "mattpocock-skills", "version": "1.3.1",
+  "skills": [ "./skills/engineering/tdd",
+              "./skills/productivity/teach",  <span class="syntax-comment">// ← 本课程</span>
+              <span class="syntax-comment">/* …共 27 项… */</span> ] }
+
+<span class="syntax-comment">// postman 2.0.1 —— 一个指针：MCP 服务器定义在另一个 JSON 里</span>
+{ "name": "postman", "version": "2.0.1",
+  "mcpServers": "./mcp.claude-code.json" }
+
+<span class="syntax-comment">// sonarqube 2.6.0 —— 只声明了 hooks，别的什么都没列</span>
+{ "name": "sonarqube", "version": "2.6.0",
+  "hooks": "./claude-hooks/hooks.json" }</code></pre>
+<p>关键在第三份：sonarqube 的清单<strong>只声明了 hooks</strong>，但它的 <code>agents/</code>、<code>skills/</code> 目录照样被装载了——证据就在本会话的可用子代理列表里，赫然有 <code>sonarqube:sonarqube-reviewer</code>。所以真实的装配规则是<strong>约定优于配置</strong>：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>约定目录 / 文件</th><th>装配后变成</th><th>每轮上下文代价</th></tr></thead>
+  <tbody>
+    <tr><td><code>skills/*/SKILL.md</code></td><td>按需加载的技能，也可作斜杠命令（<code>/插件名:技能</code>）</td><td>名字＋描述每轮进上下文，正文用时才载</td></tr>
+    <tr><td><code>commands/*.md</code></td><td>斜杠命令</td><td>同上</td></tr>
+    <tr><td><code>agents/*.md</code></td><td>可委托的子代理人格</td><td>同上</td></tr>
+    <tr><td><code>hooks/hooks.json</code></td><td>生命周期钩子（会话启动、编辑后…）</td><td>不占上下文，触发即运行</td></tr>
+    <tr><td><code>.mcp.json</code></td><td>MCP 工具服务器连接（进程常驻）</td><td>工具表按 MCP 规则注入</td></tr>
+  </tbody>
+</table></div>
+<p>清单字段是<strong>身份与显式指针</strong>：<code>name/version/description</code> 给插件身份；<code>skills/commands/agents/hooks/mcpServers</code> 在默认约定不够用时覆盖它——postman 必须写 <code>"mcpServers": "./mcp.claude-code.json"</code>，因为它盒子里躺着五份不同宿主用的 MCP 配置，得指认哪份归 Claude Code；mattpocock 显式列 27 项，是白名单式裁剪，装哪些在清单里一眼可见。至于清单和约定目录都没提到的 README、<code>node_modules</code>、<code>dist/</code>——<strong>不会被挂载成任何入口</strong>，只是被入口按需引用的支撑文件或纯填充物。</p>
+
+<h2 id="axes"><span class="no">三</span>能力轴 × 分发轴：四个盒子的全家福</h2>
+<p>把追问里建立的两轴框架落到实物上：<strong>skill / 子代理 / MCP / hook / 命令是能力形态</strong>（装进 harness 后各挂在不同的子系统），<strong>plugin 只是分发容器</strong>——把任意几样打成一个可安装、可更新、可卸载的单元。你机器上的四个盒子恰好四种组合：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>插件</th><th>实际装了什么</th><th>你见过的入口</th></tr></thead>
+  <tbody>
+    <tr><td>mattpocock-skills</td><td>27 个技能（纯 markdown 盒）</td><td><code>/mattpocock-skills:teach</code>（本课程）</td></tr>
+    <tr><td>postman</td><td>MCP 服务器 ＋ 技能 ＋ 会话启动 hook</td><td>postman 的 MCP 工具、开头的注入提醒</td></tr>
+    <tr><td>sonarqube</td><td>hook ＋ 子代理 ＋ 技能</td><td><code>sonarqube:sonarqube-reviewer</code> 子代理</td></tr>
+    <tr><td>claude-hud</td><td>2 个斜杠命令（＋statusline 脚本）</td><td><code>/claude-hud:setup</code>、状态栏</td></tr>
+  </tbody>
+</table></div>
+<p>注意 claude-hud 的细节：它的清单只声明 commands，<code>dist/</code> 里的状态栏脚本是靠 <code>/claude-hud:setup</code> 命令写进 settings.json 才生效的——<strong>能力不一定都靠挂载，有的入口是「命令帮你改配置」</strong>。</p>
+<div class="callout">
+  <div class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>能力不是免费的</div>
+  <p>官方文档口径：每个可被 Claude 自主调用的 skill / 子代理 / 命令，<strong>名字和描述每轮都占上下文</strong>——哪怕这次会话根本没用它；MCP 服务器随会话常驻进程；而插件里的代码<strong>以你的权限运行</strong>（postman 那段 hook 注入就是活例——它改写了 agent 的行为指令）。装插件 = 让渡一部分上下文与权限，这是手册第 12 章「权限安全」的伏笔。</p>
+</div>
+
+<h2 id="dialects"><span class="no">四</span>一盒多方言：为什么没有统一的插件规范</h2>
+<p>打开 postman 的目录，你会看到：</p>
+<pre><code>postman/
+├── .claude-plugin/   plugin.json      <span class="syntax-comment">← Claude Code 方言</span>
+├── .codex-plugin/    plugin.json      <span class="syntax-comment">← Codex 方言</span>
+├── .cursor-plugin/   plugin.json      <span class="syntax-comment">← Cursor 方言</span>
+├── .factory-plugin/  .kimi-plugin/    <span class="syntax-comment">← 还有两家</span>
+├── mcp.claude-code.json / mcp.codex.json / mcp.cursor.json / mcp.opencode.json
+└── skills/  hooks/                    <span class="syntax-comment">← 能力本体只有一份，各家共享</span></code></pre>
+<p>sonarqube 更进一步：连 <code>.github/plugin/</code>（GitHub Copilot 方言）和 <code>gemini-extension.json</code> 都带上了。它的 Codex 版清单里还多出一个 <code>interface</code> 块——品牌色、图标、默认提示词，<strong>宿主 UI 的展示元数据</strong>，纯方言特有字段。这张实物图就是「跨 harness 有没有统一规范」的最终答案（三层判断法）：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>层</th><th>统一程度</th><th>证据</th></tr></thead>
+  <tbody>
+    <tr><td>MCP（工具服务器）</td><td>唯一开放协议，真统一</td><td>modelcontextprotocol.io；postman 一份服务器五家接线</td></tr>
+    <tr><td>markdown 能力文件</td><td>事实趋同，格式已开放</td><td>SKILL.md（agentskills.io）；postman 的 skills/ 五家共用</td></tr>
+    <tr><td>plugin 打包</td><td>各家方言，绑定装配器</td><td>五份 .xx-plugin/ 清单各写各的；ZCode 兼容 .claude-plugin（bootstrap/src/plugins.ts），dsh 一切皆 Cordis 插件</td></tr>
+  </tbody>
+</table></div>
+<p>类比仍是那句：<strong>USB 接口可以统一（MCP、SKILL.md），主板布线无法统一（各家怎么装配、挂到哪个子系统）</strong>。所以「统一插件格式」短期无解，但好消息是能力本体（markdown 技能、MCP 服务器、hook 脚本）一份编写、多宿主复用——方言成本被压缩到了清单层。</p>
+
+<h2 id="hands-on"><span class="no">五</span>动手：解剖四步法</h2>
+<p>对任何插件目录，按固定流程过一遍：</p>
+<ol>
+  <li><strong>找清单</strong>：打开 <code>.claude-plugin/plugin.json</code>，读 name / version 与显式声明的字段——先拿到「作者主动告诉你的部分」。</li>
+  <li><strong>扫约定目录</strong>：skills / commands / agents / hooks / .mcp.json 有哪些——这是「约定自动发现的部分」，两步取并集才是全量。</li>
+  <li><strong>验能力本体</strong>：抽查一两个 SKILL.md 的 frontmatter（name + description 就是每轮进上下文的那两行）。</li>
+  <li><strong>对回 harness</strong>：这些能力在你的会话里叫什么名字——斜杠命令前缀、子代理列表、MCP 工具名。</li>
+</ol>
+<div class="callout tip">
+  <div class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3.5v.01"/></svg>家庭作业：解剖 sonarqube（下次会话对答案）</div>
+  <p>打开 <code>~/.claude/plugins/cache/claude-plugins-official/sonarqube/2.6.0/</code>：① 对比 <code>.claude-plugin/plugin.json</code> 与 <code>.codex-plugin/plugin.json</code>，列出两份清单各自的声明与差异；② 数一数 <code>agents/</code> 与 <code>skills/</code> 里有什么；③ 打开 <code>claude-hooks/hooks.json</code>，看它绑定了哪些生命周期事件。把答案记下来，下次学习会话开头对答案——答错的地方正是下一课的切入点。</p>
+</div>
+
+<h2 id="quiz"><span class="no">六</span>自测：检索练习</h2>
+<div class="quiz" data-quiz="quiz1"></div>
+<script type="application/json" id="quiz1">
+{
+  "title": "课程 0002 · 检索练习",
+  "questions": [
+    {
+      "q": "plugin.json 清单在装配中扮演什么角色？",
+      "options": ["给插件身份与显式指针", "存放插件运行的全部代码", "缓存装配结果的索引文件", "加密插件内容的密钥清单"],
+      "answer": 0,
+      "explain": "清单给身份（name/version/description）并在默认约定不够用时覆盖指针；能力本体长在约定目录里，代码不在清单中。"
+    },
+    {
+      "q": "清单未声明、但 skills/ 目录里存在的技能，装配器会？",
+      "options": ["跳过不装载", "按约定目录自动发现", "报错并中止装配", "询问用户是否安装"],
+      "answer": 1,
+      "explain": "约定优于配置：sonarqube 清单只声明 hooks，其 agents/、skills/ 照样被装载——本会话的子代理列表就是证据。"
+    },
+    {
+      "q": "postman 盒内五份 mcp.*.json 与多份 .xx-plugin/ 清单说明？",
+      "options": ["五次安装的残留副本", "插件存在五个不同版本", "能力一份共享、清单分方言", "缓存损坏需要立即清理"],
+      "answer": 2,
+      "explain": "能力本体（skills、MCP 服务器）一份编写多宿主共享；方言差异集中在清单与配置层——plugin 打包是各家方言。"
+    },
+    {
+      "q": "本会话开头注入「You have the Postman plugin」提醒，这是？",
+      "options": ["MCP 服务器的工具", "技能正文的一部分", "子代理的人格定义", "hooks 的会话启动注入"],
+      "answer": 3,
+      "explain": "postman 插件在 SessionStart 生命周期事件上挂了 hook，会话一启动就注入指令——不占上下文、触发即运行的那类能力。"
+    }
+  ]
+}
+</script>
+
+<h2 id="more"><span class="no">七</span>延伸阅读与提问</h2>
+<p><strong>主推荐</strong>（本课事实的主要出处，组件清单与上下文代价口径都在这页）：<a href="https://code.claude.com/docs/en/plugins">Claude Code · Plugins 官方文档</a>——插件＝组件目录＋清单，何时需要插件、市场（marketplace）机制一页讲透。</p>
+<ul>
+  <li><a href="https://agentskills.io">agentskills.io</a>：SKILL.md 开放格式规范——「markdown 能力文件趋同」的实证</li>
+  <li><a href="https://modelcontextprotocol.io">modelcontextprotocol.io</a>：唯一真统一的那一层</li>
+  <li>手册 <a href="../index.html#ch8">第 8 章扩展生态</a>（本课母题）与 <a href="../reference/plugins.html">插件解剖速查表</a>（本课的压缩版，适合打印）</li>
+</ul>
+<div class="callout tip">
+  <div class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M6 6l1.5 1.5m9 9L18 18M6 18l1.5-1.5m9-9L18 6"/><circle cx="12" cy="12" r="4"/></svg>随时提问</div>
+  <p>任何一步卡住——「marketplace.json 和 plugin.json 什么关系」「为什么 hooks 不占上下文」「dsh 的 Cordis 插件和这个是一个东西吗」——直接回到 agent 会话提问。agent 是你的私人教师，追问不收费。</p>
+</div>
+
+<nav class="chapter-navigation">
+  <a href="../lessons/0001-prompt-caching.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><div><span>上一课</span><strong>0001 · 提示缓存</strong></div></a>
+  <a class="next-chapter" href="../reference/plugins.html"><div><span>下一页</span><strong>插件解剖速查表（打印版）</strong></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+</nav>
+</main>
+
+<footer class="site-footer">
+  <div class="page-width">
+    <div><strong>Harness Agent · 课程</strong><span>0002 插件解剖 —— 清单声明入口，能力长在目录里。</span></div>
+    <p>卡住随时回 agent 会话提问。<a href="../index.html">返回手册 ↑</a></p>
+  </div>
+</footer>
+
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

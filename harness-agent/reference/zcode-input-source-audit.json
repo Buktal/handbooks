@@ -1,0 +1,2425 @@
+{
+  "repo": "D:/GitHub/ZCode",
+  "commit": "aac4755666d09fdcd70272fcf063c077a639015f",
+  "auditDate": "2026-10-19",
+  "scope": "当前检出源码静态调用链审计；未改ZCode源码、未调用远程模型",
+  "groups": [
+    {
+      "id": "system_sections",
+      "name": "ContextBuilder",
+      "description": "主智能体实际 section source；不是通用提示词语义分类。",
+      "items": [
+        {
+          "name": "cli_prefix",
+          "description": "产品身份前缀",
+          "location": "system / leading prefix",
+          "condition": "非 workflowActor",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/cli-prefix.ts",
+              "line": 10,
+              "symbol": "buildCliPrefixSection"
+            }
+          ]
+        },
+        {
+          "name": "identity",
+          "description": "默认身份、安全、Harness 行为正文",
+          "location": "system / stable body",
+          "condition": "无 customSystemPrompt、无 workflowActor",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/identity.ts",
+              "line": 42,
+              "symbol": "buildIdentitySection"
+            }
+          ]
+        },
+        {
+          "name": "desktop_context",
+          "description": "桌面内容呈现与交互协议",
+          "location": "system / stable body",
+          "condition": "presentationSurface=zcode_desktop，非自定义/工作流身份",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/desktop.ts",
+              "line": 4,
+              "symbol": "buildDesktopContextSection"
+            },
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/desktop.ts",
+              "line": 47,
+              "symbol": "cacheHint: \"stable\""
+            }
+          ]
+        },
+        {
+          "name": "memory",
+          "description": "记忆目录与记忆写作约定",
+          "location": "system / dynamic body",
+          "condition": "memoryRoot 存在，非 customSystemPrompt",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/memory.ts",
+              "line": 9,
+              "symbol": "buildMemorySection"
+            }
+          ]
+        },
+        {
+          "name": "env_info",
+          "description": "工作目录、Git仓库标记、平台、Shell、系统版本、当前执行模型",
+          "location": "system / dynamic body",
+          "condition": "非 customSystemPrompt",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/env-info.ts",
+              "line": 32,
+              "symbol": "buildEnvInfoSection"
+            }
+          ]
+        },
+        {
+          "name": "system_context",
+          "description": "启动时Git分支、主分支、用户、状态、近期提交快照",
+          "location": "system / dynamic body",
+          "condition": "Git仓库且非 customSystemPrompt",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/env-info.ts",
+              "line": 47,
+              "symbol": "buildGitSystemContextSection"
+            }
+          ]
+        },
+        {
+          "name": "skills",
+          "description": "可用技能名称与说明的预算化目录",
+          "location": "meta_user / skills_listing",
+          "condition": "技能存在且 Skill 工具可用",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/skills.ts",
+              "line": 17,
+              "symbol": "buildSkillsSection"
+            }
+          ]
+        },
+        {
+          "name": "request_user_context",
+          "description": "用户/项目规则来源与 MEMORY.md 索引",
+          "location": "meta_user / context_prefix",
+          "condition": "存在非空规则或记忆索引",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/request-user-context.ts",
+              "line": 15,
+              "symbol": "buildRequestUserContextSection"
+            }
+          ]
+        },
+        {
+          "name": "current_date",
+          "description": "当前日期上下文",
+          "location": "meta_user / context_prefix",
+          "condition": "currentDate 存在",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/current-date.ts",
+              "line": 8,
+              "symbol": "buildCurrentDateSection"
+            }
+          ]
+        },
+        {
+          "name": "workflow_actor_identity",
+          "description": "动态工作流子代理契约与persona",
+          "location": "system / identity body",
+          "condition": "workflowActor 存在，与 customSystemPrompt 互斥",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/workflow-actor.ts",
+              "line": 70,
+              "symbol": "buildWorkflowActorIdentitySection"
+            }
+          ]
+        },
+        {
+          "name": "dynamic_behavior",
+          "description": "沟通、自主推进、对外操作授权和如实报告约定",
+          "location": "system / dynamic body",
+          "condition": "非 customSystemPrompt 且非 workflowActor",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/dynamic-sections.ts",
+              "line": 76,
+              "symbol": "buildDynamicBehaviorSection"
+            }
+          ]
+        },
+        {
+          "name": "session_guidance",
+          "description": "根据实际工具表生成会话技能指导",
+          "location": "system / dynamic body",
+          "condition": "有 Skill 工具且有技能；非 customSystemPrompt / workflowActor",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/dynamic-sections.ts",
+              "line": 44,
+              "symbol": "buildSessionGuidanceSection"
+            }
+          ]
+        },
+        {
+          "name": "output_style",
+          "description": "选定输出风格正文",
+          "location": "system / dynamic body",
+          "condition": "风格 prompt 非空且非 customSystemPrompt",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/dynamic-sections.ts",
+              "line": 91,
+              "symbol": "buildOutputStyleSection"
+            }
+          ]
+        },
+        {
+          "name": "context_management",
+          "description": "长上下文管理指引",
+          "location": "system / dynamic body",
+          "condition": "非 customSystemPrompt",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/dynamic-sections.ts",
+              "line": 102,
+              "symbol": "buildContextManagementSection"
+            }
+          ]
+        },
+        {
+          "name": "custom_system_prompt",
+          "description": "替换默认正文并跳过默认动态 system 体系；仍可有meta_user",
+          "location": "system / stable body",
+          "condition": "customSystemPrompt 非空",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/builder.ts",
+              "line": 113,
+              "symbol": "source: \"custom_system_prompt\""
+            }
+          ]
+        },
+        {
+          "name": "addSection",
+          "description": "扩展 section 可选 system/meta_user 及 stable/dynamic",
+          "location": "system 或 meta_user",
+          "condition": "调用方显式添加",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/builder.ts",
+              "line": 66,
+              "symbol": "  addSection("
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system_reminders",
+      "name": "SystemReminderSource",
+      "description": "源码注册表全量来源；包装标签不等于system角色，条件取决于对应事件。",
+      "items": [
+        {
+          "name": "agent_listing_delta",
+          "description": "子代理目录变化",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 93,
+              "symbol": "agent_listing_delta: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "incoming_message",
+          "description": "运行中到达的消息",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 94,
+              "symbol": "incoming_message: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "bot_topic_context",
+          "description": "机器人主题上下文",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 95,
+              "symbol": "bot_topic_context: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "context_prefix",
+          "description": "项目规则、记忆索引、日期前缀",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 101,
+              "symbol": "context_prefix: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "skills_listing",
+          "description": "技能目录前缀",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 102,
+              "symbol": "skills_listing: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "hook_context",
+          "description": "生命周期Hook额外上下文",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 103,
+              "symbol": "hook_context: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "memory_update",
+          "description": "记忆后台整理完成通知",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 104,
+              "symbol": "memory_update: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "relevant_memory",
+          "description": "召回的相关记忆",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 105,
+              "symbol": "relevant_memory: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "runtime_mode",
+          "description": "运行模式约束",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 106,
+              "symbol": "runtime_mode: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "plan_mode_exit",
+          "description": "退出计划模式提示",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 107,
+              "symbol": "plan_mode_exit: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "output_style",
+          "description": "当轮输出风格",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 108,
+              "symbol": "output_style: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "date_change",
+          "description": "日期变化",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 109,
+              "symbol": "date_change: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "referenced_session_context",
+          "description": "引用会话内容",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 110,
+              "symbol": "referenced_session_context: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "plugin_reference",
+          "description": "显式引用插件的说明",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 118,
+              "symbol": "plugin_reference: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "todo_reminder",
+          "description": "待办提醒",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 119,
+              "symbol": "todo_reminder: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "task_status",
+          "description": "后台任务状态",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 120,
+              "symbol": "task_status: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "tool_result_warning",
+          "description": "工具结果内联警告",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 122,
+              "symbol": "tool_result_warning: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "resume_referenced_session_context",
+          "description": "恢复引用会话",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 123,
+              "symbol": "resume_referenced_session_context: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "plan_file_reference",
+          "description": "计划文件引用",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 129,
+              "symbol": "plan_file_reference: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "resume_goal_state",
+          "description": "恢复目标状态",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 135,
+              "symbol": "resume_goal_state: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "goal_state_change",
+          "description": "目标状态变化",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 141,
+              "symbol": "goal_state_change: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "target_continuation",
+          "description": "目标驱动续做输入",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 142,
+              "symbol": "target_continuation: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "goal_completion_verification",
+          "description": "目标完成验证反馈",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 143,
+              "symbol": "goal_completion_verification: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "model_anomaly",
+          "description": "模型异常通知",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 149,
+              "symbol": "model_anomaly: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "rewind_notice",
+          "description": "回滚边界通知",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 150,
+              "symbol": "rewind_notice: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "conversation_fork",
+          "description": "分叉边界",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 151,
+              "symbol": "conversation_fork: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "selection_side_chat",
+          "description": "选区侧聊边界",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 157,
+              "symbol": "selection_side_chat: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "prompt_attachment",
+          "description": "当轮提示附件",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 163,
+              "symbol": "prompt_attachment: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "queued_system_notification",
+          "description": "排队系统通知",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 164,
+              "symbol": "queued_system_notification: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "shell_environment_change",
+          "description": "Shell环境变化",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 170,
+              "symbol": "shell_environment_change: descriptor("
+            }
+          ]
+        },
+        {
+          "name": "diagnostics",
+          "description": "诊断反馈",
+          "location": "request prefix / current turn / tool result / history / mid-turn / real-user，见 descriptor",
+          "condition": "对应来源事件发生；按 descriptor 生命周期与可见性处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/system-reminder/source.ts",
+              "line": 176,
+              "symbol": "diagnostics: descriptor("
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history_and_input",
+      "name": "RuntimeMessageEntry / ModelMessageContentBlock",
+      "description": "实际对话与附件进入模型的结构和投影。",
+      "items": [
+        {
+          "name": "buildContextHistoryEntries",
+          "description": "system消息与未包裹的meta_user attachment组成前缀",
+          "location": "messages prefix",
+          "condition": "ContextBuilder 完成",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/context-history-entries.ts",
+              "line": 7,
+              "symbol": "export function buildContextHistoryEntries"
+            }
+          ]
+        },
+        {
+          "name": "buildRuntimeProviderRequestMessages",
+          "description": "按模型能力选择会话中system投影",
+          "location": "messages projection",
+          "condition": "force 模式或 supportsMidConversationSystem",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/runtime-provider-request-messages.ts",
+              "line": 9,
+              "symbol": "export function buildRuntimeProviderRequestMessages"
+            }
+          ]
+        },
+        {
+          "name": "buildProviderRequestMessages",
+          "description": "重排附加上下文、剥离runtime元数据、最终设置缓存边界",
+          "location": "messages projection",
+          "condition": "各模型请求构建",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/provider-request-messages.ts",
+              "line": 48,
+              "symbol": "export function buildProviderRequestMessages"
+            }
+          ]
+        },
+        {
+          "name": "projectMidConversationSystemEntries",
+          "description": "能合法定位时将指定提醒投影原生system；否则回退包装user",
+          "location": "messages role/position",
+          "condition": "模型支持且source可转换",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/provider-mid-conversation-system.ts",
+              "line": 36,
+              "symbol": "export function projectMidConversationSystemEntries"
+            }
+          ]
+        },
+        {
+          "name": "resolveTurnAttachments",
+          "description": "解析用户附件、路径与媒体内容",
+          "location": "user message content",
+          "condition": "存在用户附件",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/attachments.ts",
+              "line": 86,
+              "symbol": "export async function resolveTurnAttachments"
+            }
+          ]
+        },
+        {
+          "name": "OUTPUT_TOKEN_CONTINUE_PROMPT",
+          "description": "输出token耗尽时添加当轮续写user输入",
+          "location": "user / request-only",
+          "condition": "截断且无tool calls，最多3次续写",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/turn-output-token-continuation.ts",
+              "line": 12,
+              "symbol": "export const OUTPUT_TOKEN_CONTINUE_PROMPT"
+            }
+          ]
+        },
+        {
+          "name": "buildSubagentContextSections",
+          "description": "专用子代理CLI前缀、agent prompt、通用notes、环境与meta_user",
+          "location": "child request",
+          "condition": "经典派生子代理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/subagent/context-builder.ts",
+              "line": 111,
+              "symbol": "function buildSubagentContextSections"
+            }
+          ]
+        },
+        {
+          "name": "persistentMemory",
+          "description": "把持久子代理记忆加入agentPrompt",
+          "location": "child system body",
+          "condition": "profile持久记忆配置",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/subagent.ts",
+              "line": 147,
+              "symbol": "const agentPrompt = [baseAgentPrompt, persistentMemory?.prompt]"
+            }
+          ]
+        },
+        {
+          "name": "childMcpAccess",
+          "description": "子代理技能和MCP访问范围单独解析",
+          "location": "child tools",
+          "condition": "按profile和父权限门控",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/subagent.ts",
+              "line": 173,
+              "symbol": "childMcpAccess.snapshot?.tools"
+            }
+          ]
+        },
+        {
+          "name": "text",
+          "description": "文本内容",
+          "location": "messages[].content[]",
+          "condition": "存在该内容块且模型支持；不支持时按策略处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/transform.ts",
+              "line": 192,
+              "symbol": "case \"text\":"
+            }
+          ]
+        },
+        {
+          "name": "reasoning",
+          "description": "历史推理内容及provider元数据",
+          "location": "messages[].content[]",
+          "condition": "存在该内容块且模型支持；不支持时按策略处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/transform.ts",
+              "line": 195,
+              "symbol": "case \"reasoning\":"
+            }
+          ]
+        },
+        {
+          "name": "image",
+          "description": "图片内容；按模型输入能力投影",
+          "location": "messages[].content[]",
+          "condition": "存在该内容块且模型支持；不支持时按策略处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/transform.ts",
+              "line": 198,
+              "symbol": "case \"image\":"
+            }
+          ]
+        },
+        {
+          "name": "video",
+          "description": "视频内容；按模型/SDK能力投影",
+          "location": "messages[].content[]",
+          "condition": "存在该内容块且模型支持；不支持时按策略处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/transform.ts",
+              "line": 217,
+              "symbol": "case \"video\":"
+            }
+          ]
+        },
+        {
+          "name": "file",
+          "description": "文件内容，含PDF等受支持媒体",
+          "location": "messages[].content[]",
+          "condition": "存在该内容块且模型支持；不支持时按策略处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/transform.ts",
+              "line": 233,
+              "symbol": "case \"file\":"
+            }
+          ]
+        },
+        {
+          "name": "resource_link",
+          "description": "资源链接转可读模型内容",
+          "location": "messages[].content[]",
+          "condition": "存在该内容块且模型支持；不支持时按策略处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/transform.ts",
+              "line": 260,
+              "symbol": "case \"resource_link\":"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tools_and_extensions",
+      "name": "ToolRegistry / MCP / Skill / Hooks",
+      "description": "工具定义单独发tools，不镜像整个工具表到system；内部执行元数据不能视为模型可见字段。",
+      "items": [
+        {
+          "name": "toContracts",
+          "description": "过滤providerVisible=false并投影工具契约",
+          "location": "tools",
+          "condition": "工具注册和运行模式允许",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/tool/registry.ts",
+              "line": 19,
+              "symbol": "  toContracts():"
+            }
+          ]
+        },
+        {
+          "name": "modelInstructions",
+          "description": "把工具专用使用规则追加进description的Usage段",
+          "location": "tools[].description",
+          "condition": "存在modelInstructions",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/tool/registry.ts",
+              "line": 132,
+              "symbol": "function toolDescriptionForProvider"
+            }
+          ]
+        },
+        {
+          "name": "toAiSdkTools",
+          "description": "向provider转名称、description、inputSchema、strict或原生工具",
+          "location": "tools",
+          "condition": "工具在当前可见表中",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/tool-transform.ts",
+              "line": 20,
+              "symbol": "export function toAiSdkTools"
+            }
+          ]
+        },
+        {
+          "name": "providerNative",
+          "description": "Anthropic原生WebSearch及域名等参数",
+          "location": "tools / provider-native",
+          "condition": "providerKind=anthropic且supportsNativeWebSearch",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/tool-transform.ts",
+              "line": 245,
+              "symbol": "function toAiSdkProviderNativeTool"
+            }
+          ]
+        },
+        {
+          "name": "strict",
+          "description": "首方Anthropic模型与可表达schema才启用strict",
+          "location": "tools[].strict/inputSchema",
+          "condition": "contract.strict且provider/model/schema资格匹配",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/tool-transform.ts",
+              "line": 85,
+              "symbol": "function resolveStrictToolSchema"
+            }
+          ]
+        },
+        {
+          "name": "requiresMfjsToolSchema",
+          "description": "将本地JSON Schema引用提升到$defs",
+          "location": "tools[].inputSchema",
+          "condition": "模型要求MFJS schema",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/tool-transform.ts",
+              "line": 95,
+              "symbol": "function normalizeToolInputSchema"
+            }
+          ]
+        },
+        {
+          "name": "registerMcpTools",
+          "description": "MCP工具namespace、allow/deny和model可见性投影",
+          "location": "tools",
+          "condition": "连接可用且访问策略允许",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/mcp/index.ts",
+              "line": 76,
+              "symbol": "export function registerMcpTools"
+            }
+          ]
+        },
+        {
+          "name": "normalizeMcpToolResultForModel",
+          "description": "规范MCP图片等工具结果为模型内容",
+          "location": "tool result",
+          "condition": "MCP工具返回",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/mcp/image-normalization.ts",
+              "line": 27,
+              "symbol": "export async function normalizeMcpToolResultForModel"
+            }
+          ]
+        },
+        {
+          "name": "Skill",
+          "description": "按需载入技能正文、目录、截断标记并展开目录变量",
+          "location": "tool result / <skill_content>",
+          "condition": "Skill 工具调用",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/tool/handlers/skill.ts",
+              "line": 37,
+              "symbol": "export const skillHandler"
+            }
+          ]
+        },
+        {
+          "name": "hook_context",
+          "description": "生命周期Hook返回内容进入对应系统提醒",
+          "location": "current-turn reminder",
+          "condition": "Hook 返回 additionalContexts",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/hooks.ts",
+              "line": 113,
+              "symbol": "    \"hook_context\","
+            }
+          ]
+        },
+        {
+          "name": "additionalContexts",
+          "description": "工具前后Hook上下文加入工具结果",
+          "location": "tool result",
+          "condition": "工具Hook返回非空附加内容",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/tool/executor/call-runner.ts",
+              "line": 281,
+              "symbol": "preToolHookResult.additionalContexts"
+            }
+          ]
+        },
+        {
+          "name": "projectHookAugmentedModelContent",
+          "description": "工具结果的Hook增强与内容预算投影",
+          "location": "tool result",
+          "condition": "工具结果被增强",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/tool/executor/result-content-projection.ts",
+              "line": 153,
+              "symbol": "export function projectHookAugmentedModelContent"
+            }
+          ]
+        },
+        {
+          "name": "createMcpAppProvidedToolEntry",
+          "description": "MCP App提供的model工具单独注册",
+          "location": "tools",
+          "condition": "App提供工具且经受控注册",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/mcp/app-tools.ts",
+              "line": 47,
+              "symbol": "export function createMcpAppProvidedToolEntry"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "request_parameters",
+      "name": "createGenerateTextOptions / createStreamTextOptions",
+      "description": "真实adapter请求参数；参数/headers不是system提示词正文。",
+      "items": [
+        {
+          "name": "messages",
+          "description": "模型请求的messages字段",
+          "location": "provider request",
+          "condition": "调用方/模型配置提供；undefined会被移除",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/runner-options.ts",
+              "line": 62,
+              "symbol": "messages:"
+            }
+          ]
+        },
+        {
+          "name": "tools",
+          "description": "模型请求的tools字段",
+          "location": "provider request",
+          "condition": "调用方/模型配置提供；undefined会被移除",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/runner-options.ts",
+              "line": 68,
+              "symbol": "tools:"
+            }
+          ]
+        },
+        {
+          "name": "toolChoice",
+          "description": "模型请求的toolChoice字段",
+          "location": "provider request",
+          "condition": "调用方/模型配置提供；undefined会被移除",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/runner-options.ts",
+              "line": 74,
+              "symbol": "toolChoice:"
+            }
+          ]
+        },
+        {
+          "name": "temperature",
+          "description": "模型请求的temperature字段",
+          "location": "provider request",
+          "condition": "调用方/模型配置提供；undefined会被移除",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/runner-options.ts",
+              "line": 75,
+              "symbol": "temperature:"
+            }
+          ]
+        },
+        {
+          "name": "topP",
+          "description": "模型请求的topP字段",
+          "location": "provider request",
+          "condition": "调用方/模型配置提供；undefined会被移除",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/runner-options.ts",
+              "line": 76,
+              "symbol": "topP:"
+            }
+          ]
+        },
+        {
+          "name": "topK",
+          "description": "模型请求的topK字段",
+          "location": "provider request",
+          "condition": "调用方/模型配置提供；undefined会被移除",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/runner-options.ts",
+              "line": 77,
+              "symbol": "topK:"
+            }
+          ]
+        },
+        {
+          "name": "presencePenalty",
+          "description": "模型请求的presencePenalty字段",
+          "location": "provider request",
+          "condition": "调用方/模型配置提供；undefined会被移除",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/runner-options.ts",
+              "line": 78,
+              "symbol": "presencePenalty:"
+            }
+          ]
+        },
+        {
+          "name": "frequencyPenalty",
+          "description": "模型请求的frequencyPenalty字段",
+          "location": "provider request",
+          "condition": "调用方/模型配置提供；undefined会被移除",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/runner-options.ts",
+              "line": 79,
+              "symbol": "frequencyPenalty:"
+            }
+          ]
+        },
+        {
+          "name": "stopSequences",
+          "description": "模型请求的stopSequences字段",
+          "location": "provider request",
+          "condition": "调用方/模型配置提供；undefined会被移除",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/runner-options.ts",
+              "line": 80,
+              "symbol": "stopSequences:"
+            }
+          ]
+        },
+        {
+          "name": "seed",
+          "description": "模型请求的seed字段",
+          "location": "provider request",
+          "condition": "调用方/模型配置提供；undefined会被移除",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/runner-options.ts",
+              "line": 81,
+              "symbol": "seed:"
+            }
+          ]
+        },
+        {
+          "name": "providerOptions",
+          "description": "模型请求的providerOptions字段",
+          "location": "provider request",
+          "condition": "调用方/模型配置提供；undefined会被移除",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/runner-options.ts",
+              "line": 56,
+              "symbol": "providerOptions:"
+            }
+          ]
+        },
+        {
+          "name": "responseJsonSchema",
+          "description": "非流式结构化输出约束，映射Output.object及原生格式",
+          "location": "generate request output",
+          "condition": "调用方指定schema；非流式路径",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/runner-options.ts",
+              "line": 82,
+              "symbol": "    output: input.request.responseJsonSchema"
+            }
+          ]
+        },
+        {
+          "name": "cacheControl",
+          "description": "stable/dynamic系统块与最终非system消息缓存边界",
+          "location": "messages cache metadata",
+          "condition": "applyCacheControl=true；provider映射时适配",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/provider-request-messages.ts",
+              "line": 292,
+              "symbol": "function finalizeLatestNonSystemMessageCacheControl"
+            }
+          ]
+        },
+        {
+          "name": "maxOutputTokens",
+          "description": "主轮次按剩余上下文和模型输出上限分配",
+          "location": "request options / provider budget",
+          "condition": "主对话请求",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/turn-model-step.ts",
+              "line": 245,
+              "symbol": "maxOutputTokens: resolveModelStepMaxOutputTokens"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "auxiliary_requests",
+      "name": "独立模型调用",
+      "description": "各自构造messages/tools/预算；不是全部塞入父请求。",
+      "items": [
+        {
+          "name": "compact_summary",
+          "description": "历史、压缩指令与compact工具生成压缩摘要",
+          "location": "separate model request",
+          "condition": "手动/自动/反应式compact",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/compact-active.ts",
+              "line": 271,
+              "symbol": "const compactPrompt = buildCompactPrompt"
+            }
+          ]
+        },
+        {
+          "name": "memory_extraction",
+          "description": "提取会话记忆的受限工具循环",
+          "location": "separate model request",
+          "condition": "记忆提取调度触发",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/memory/extraction.ts",
+              "line": 42,
+              "symbol": "export function"
+            }
+          ]
+        },
+        {
+          "name": "memory_dream",
+          "description": "整理已有记忆的独立提示与受限工具循环",
+          "location": "separate model request",
+          "condition": "Dream调度触发",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/memory/dream.ts",
+              "line": 18,
+              "symbol": "export function"
+            }
+          ]
+        },
+        {
+          "name": "memory_agent_loop",
+          "description": "记忆任务公用generateText和工具结果循环",
+          "location": "separate model request",
+          "condition": "记忆子任务执行",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/memory/memory-agent-loop.ts",
+              "line": 75,
+              "symbol": "const response = await input.model.generateText(request)"
+            }
+          ]
+        },
+        {
+          "name": "memory_selector",
+          "description": "按用户query和记忆catalog选择相关记忆，schema约束返回",
+          "location": "separate model request",
+          "condition": "记忆召回且query适合",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/memory/recall/selector.ts",
+              "line": 70,
+              "symbol": "export function buildMemorySelectorRequest"
+            }
+          ]
+        },
+        {
+          "name": "session_title_generation",
+          "description": "独立生成会话标题",
+          "location": "separate model request",
+          "condition": "标题生成调度",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/title-generation-sidecar.ts",
+              "line": 150,
+              "symbol": "model.generateText({"
+            }
+          ]
+        },
+        {
+          "name": "goal_title_generation",
+          "description": "独立生成目标摘要标题",
+          "location": "separate model request",
+          "condition": "目标标题路径",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/title-generation-sidecar.ts",
+              "line": 66,
+              "symbol": "options.querySource === GOAL_SUMMARY_TITLE_QUERY_SOURCE"
+            }
+          ]
+        },
+        {
+          "name": "goal_completion_verification",
+          "description": "无工具独立验证目标完成度",
+          "location": "separate model request",
+          "condition": "目标模式待结束",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/target-completion-verification.ts",
+              "line": 337,
+              "symbol": "input.model.generateText({"
+            }
+          ]
+        },
+        {
+          "name": "mcp_app_sampling",
+          "description": "App传入systemPrompt及文本/图片消息的独立采样",
+          "location": "separate model request",
+          "condition": "MCP App采样请求且输入能力允许",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/sample-model.ts",
+              "line": 22,
+              "symbol": "export async function sampleModel"
+            }
+          ]
+        },
+        {
+          "name": "workspace_generate_text",
+          "description": "workspace传入prompt/messages进行独立文本生成",
+          "location": "separate model request",
+          "condition": "调用workspace文本生成API",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/workspace-generate-text.ts",
+              "line": 103,
+              "symbol": "export async function generateWorkspaceText"
+            }
+          ]
+        },
+        {
+          "name": "model_connectivity_test",
+          "description": "固定最小system+user探测，不混入主会话",
+          "location": "separate model request",
+          "condition": "显式连通性测试",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/workspace-generate-text.ts",
+              "line": 52,
+              "symbol": "export async function testModelConnectivity"
+            }
+          ]
+        },
+        {
+          "name": "WebSearch",
+          "description": "独立模型请求使用原生搜索工具",
+          "location": "separate model request",
+          "condition": "WebSearch执行",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/tool/handlers/websearch.ts",
+              "line": 82,
+              "symbol": "const request: Parameters<typeof model.streamText>[0]"
+            }
+          ]
+        },
+        {
+          "name": "WebFetch_processing",
+          "description": "网页正文和用户处理提示的无工具独立请求",
+          "location": "separate model request",
+          "condition": "WebFetch prompt处理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/tool/handlers/webfetch-processing.ts",
+              "line": 20,
+              "symbol": "export async function processFetchedContent"
+            }
+          ]
+        },
+        {
+          "name": "ReadSessionContext_summary",
+          "description": "按需总结引用会话",
+          "location": "separate model request",
+          "condition": "会话读取需要摘要",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/tool/handlers/read-session-context.ts",
+              "line": 296,
+              "symbol": "  const messages: ModelInputMessage[] = ["
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wire_fields",
+      "name": "ModelInputMessage / tool definitions / results",
+      "description": "进入请求的真实结构字段，和组装函数分开列出。",
+      "items": [
+        {
+          "name": "role",
+          "description": "消息角色：system/user/assistant/tool；没有developer分支",
+          "location": "messages[]",
+          "condition": "存在对应历史/结果/缓存字段；由provider转换",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/contracts/src/model/index.ts",
+              "line": 420,
+              "symbol": "  role: ModelMessageRole;"
+            }
+          ]
+        },
+        {
+          "name": "content",
+          "description": "文本或模型内容块数组",
+          "location": "messages[]",
+          "condition": "存在对应历史/结果/缓存字段；由provider转换",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/contracts/src/model/index.ts",
+              "line": 421,
+              "symbol": "  content: ModelMessageContent;"
+            }
+          ]
+        },
+        {
+          "name": "toolCalls",
+          "description": "assistant历史工具调用列表",
+          "location": "messages[]",
+          "condition": "存在对应历史/结果/缓存字段；由provider转换",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/contracts/src/model/index.ts",
+              "line": 423,
+              "symbol": "  toolCalls?:"
+            }
+          ]
+        },
+        {
+          "name": "toolCallId",
+          "description": "结果关联原工具调用ID",
+          "location": "messages[]",
+          "condition": "存在对应历史/结果/缓存字段；由provider转换",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/contracts/src/model/index.ts",
+              "line": 164,
+              "symbol": "  toolCallId?:"
+            }
+          ]
+        },
+        {
+          "name": "toolName",
+          "description": "工具结果关联工具名称",
+          "location": "messages[]",
+          "condition": "存在对应历史/结果/缓存字段；由provider转换",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/contracts/src/model/index.ts",
+              "line": 425,
+              "symbol": "  toolName?:"
+            }
+          ]
+        },
+        {
+          "name": "isError",
+          "description": "结果错误标记，provider投影错误输出",
+          "location": "messages[]",
+          "condition": "存在对应历史/结果/缓存字段；由provider转换",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/contracts/src/model/index.ts",
+              "line": 426,
+              "symbol": "  isError?:"
+            }
+          ]
+        },
+        {
+          "name": "cacheControl",
+          "description": "消息缓存控制元数据",
+          "location": "messages[]",
+          "condition": "存在对应历史/结果/缓存字段；由provider转换",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/contracts/src/model/index.ts",
+              "line": 422,
+              "symbol": "  cacheControl?:"
+            }
+          ]
+        },
+        {
+          "name": "name",
+          "description": "工具名称，作为SDK tools对象key",
+          "location": "tools[]",
+          "condition": "工具可见且模型/provider允许",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/tool-transform.ts",
+              "line": 28,
+              "symbol": "entries = tools.flatMap"
+            }
+          ]
+        },
+        {
+          "name": "description",
+          "description": "工具说明（含modelInstructions拼接结果）",
+          "location": "tools[]",
+          "condition": "工具可见且模型/provider允许",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/tool-transform.ts",
+              "line": 36,
+              "symbol": "description: contract.description"
+            }
+          ]
+        },
+        {
+          "name": "inputSchema",
+          "description": "参数JSON schema，provider再转协议parameters/input_schema",
+          "location": "tools[]",
+          "condition": "工具可见且模型/provider允许",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/tool-transform.ts",
+              "line": 37,
+              "symbol": "inputSchema: jsonSchema"
+            }
+          ]
+        },
+        {
+          "name": "strict",
+          "description": "受资格门控的严格工具参数约束",
+          "location": "tools[]",
+          "condition": "工具可见且模型/provider允许",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/model/tool-transform.ts",
+              "line": 44,
+              "symbol": "...(strictSchema === undefined"
+            }
+          ]
+        },
+        {
+          "name": "toolCalls.id",
+          "description": "工具调用唯一ID",
+          "location": "assistant history / toolCalls[]",
+          "condition": "历史中存在工具调用",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/contracts/src/model/index.ts",
+              "line": 340,
+              "symbol": "  id: string;"
+            }
+          ]
+        },
+        {
+          "name": "toolCalls.name",
+          "description": "工具调用目标名称",
+          "location": "assistant history / toolCalls[]",
+          "condition": "历史中存在工具调用",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/contracts/src/model/index.ts",
+              "line": 341,
+              "symbol": "  name: string;"
+            }
+          ]
+        },
+        {
+          "name": "toolCalls.input",
+          "description": "工具调用参数",
+          "location": "assistant history / toolCalls[]",
+          "condition": "历史中存在工具调用",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/contracts/src/model/index.ts",
+              "line": 342,
+              "symbol": "  input: unknown;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "client_prompt_contexts",
+      "name": "用户输入前的实际来源序列化",
+      "description": "仅审计最终流入LLM的内容，不将界面类型当Harness模块。",
+      "items": [
+        {
+          "name": "pluginUiContexts",
+          "description": "插件text与structuredContent拼接# Plugin context；图片另作附件",
+          "location": "current user prompt / images附件",
+          "condition": "对应内容被用户加入或gen-ui状态存在；不代表每轮固定出现",
+          "sources": [
+            {
+              "path": "packages/ui/src/plugin-ui/domain/pluginUiModelContext.ts",
+              "line": 46,
+              "symbol": "export function buildPromptWithPluginUiContexts"
+            }
+          ]
+        },
+        {
+          "name": "ui/update-model-context",
+          "description": "插件上下文投递至当前composer，用户可见可删，下一轮发送",
+          "location": "current user prompt / images附件",
+          "condition": "对应内容被用户加入或gen-ui状态存在；不代表每轮固定出现",
+          "sources": [
+            {
+              "path": "packages/ui/src/plugin-ui/adapters/pluginUiInteractions.ts",
+              "line": 93,
+              "symbol": "async onUpdateModelContext(payload)"
+            }
+          ]
+        },
+        {
+          "name": "conversationSelections",
+          "description": "选中的会话内容拼入当前user正文",
+          "location": "current user prompt / images附件",
+          "condition": "对应内容被用户加入或gen-ui状态存在；不代表每轮固定出现",
+          "sources": [
+            {
+              "path": "packages/shared/src/conversationSelection.ts",
+              "line": 24,
+              "symbol": "export function buildPromptWithConversationSelections"
+            }
+          ]
+        },
+        {
+          "name": "codeComments",
+          "description": "代码评注与所指代码上下文拼入user正文",
+          "location": "current user prompt / images附件",
+          "condition": "对应内容被用户加入或gen-ui状态存在；不代表每轮固定出现",
+          "sources": [
+            {
+              "path": "packages/ui/src/lib/codeCommentContext.ts",
+              "line": 145,
+              "symbol": "export function buildPromptWithCodeComments"
+            }
+          ]
+        },
+        {
+          "name": "webElements",
+          "description": "网页选中元素上下文拼入user正文",
+          "location": "current user prompt / images附件",
+          "condition": "对应内容被用户加入或gen-ui状态存在；不代表每轮固定出现",
+          "sources": [
+            {
+              "path": "packages/ui/src/lib/webElementContext.ts",
+              "line": 193,
+              "symbol": "export function buildPromptWithWebElementContexts"
+            }
+          ]
+        },
+        {
+          "name": "pptxElements",
+          "description": "演示文稿元素评注JSON拼入user正文",
+          "location": "current user prompt / images附件",
+          "condition": "对应内容被用户加入或gen-ui状态存在；不代表每轮固定出现",
+          "sources": [
+            {
+              "path": "packages/ui/src/lib/pptxElementReference.ts",
+              "line": 241,
+              "symbol": "export function buildPromptWithPptxElementReferences"
+            }
+          ]
+        },
+        {
+          "name": "untrusted_gen_ui_state",
+          "description": "只选公开modelContent，排序和字节预算后附到user正文；私有状态不投递",
+          "location": "current user prompt / images附件",
+          "condition": "对应内容被用户加入或gen-ui状态存在；不代表每轮固定出现",
+          "sources": [
+            {
+              "path": "packages/shared/src/gen-ui/contract.ts",
+              "line": 195,
+              "symbol": "export function buildGenUiModelContext"
+            }
+          ]
+        },
+        {
+          "name": "serializeComposerPromptContexts",
+          "description": "五类用户附加上下文按固定顺序序列化",
+          "location": "current user prompt / images附件",
+          "condition": "对应内容被用户加入或gen-ui状态存在；不代表每轮固定出现",
+          "sources": [
+            {
+              "path": "packages/ui/src/v4/composer/composerPromptContexts.ts",
+              "line": 57,
+              "symbol": "export function serializeComposerPromptContexts"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skill_fields",
+      "name": "Skill catalog / loaded content",
+      "description": "实际被呈现的技能元数据与正文；不是整个frontmatter对象自动发送。",
+      "items": [
+        {
+          "name": "qualifiedName / name",
+          "description": "带插件命名空间的技能名及可用别名",
+          "location": "skills_listing meta_user",
+          "condition": "技能目录被启用；预算允许相应说明",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/skills.ts",
+              "line": 72,
+              "symbol": "return skill.qualifiedName ?? skill.name"
+            }
+          ]
+        },
+        {
+          "name": "description / whenToUse",
+          "description": "技能说明与适用场景拼接、截断、超预算仅留名与路径",
+          "location": "skills_listing meta_user",
+          "condition": "技能目录被启用；预算允许相应说明",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/skills.ts",
+              "line": 61,
+              "symbol": "const description = skill.whenToUse"
+            }
+          ]
+        },
+        {
+          "name": "path",
+          "description": "技能源文件路径",
+          "location": "skills_listing meta_user",
+          "condition": "技能目录被启用；预算允许相应说明",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/skills.ts",
+              "line": 55,
+              "symbol": "(file: ${skill.path})"
+            }
+          ]
+        },
+        {
+          "name": "loaded.content / baseDirectory",
+          "description": "Skill按需返回完整正文、目录和截断标记；目录变量在此展开",
+          "location": "Skill tool result",
+          "condition": "显式加载技能；普通100000字节/动态工作流200000字节正文上限",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/tool/handlers/skill.ts",
+              "line": 81,
+              "symbol": "expandSkillContextVariables(loaded.content, loaded.baseDirectory)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subagent_inputs",
+      "name": "SubagentContextBuilder / workflowActor",
+      "description": "子代理拥有自己的请求；不同分支不要混为统一父prompt。",
+      "items": [
+        {
+          "name": "subagent_agent_prompt",
+          "description": "profile/request专属agentPrompt，追加持久记忆提示",
+          "location": "child system",
+          "condition": "经典Agent派生；prompt非空",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/subagent/context-builder.ts",
+              "line": 118,
+              "symbol": "source: \"subagent_agent_prompt\""
+            }
+          ]
+        },
+        {
+          "name": "subagent_notes",
+          "description": "子代理通用文件路径、汇报和交流约定",
+          "location": "child system",
+          "condition": "经典Agent派生",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/subagent/context-builder.ts",
+              "line": 130,
+              "symbol": "source: \"subagent_notes\""
+            }
+          ]
+        },
+        {
+          "name": "subagent_environment",
+          "description": "cwd、Git标记、平台、Shell、系统版本、执行模型",
+          "location": "child system",
+          "condition": "经典Agent派生",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/subagent/context-builder.ts",
+              "line": 137,
+              "symbol": "source: \"subagent_environment\""
+            }
+          ]
+        },
+        {
+          "name": "userInstructions",
+          "description": "子代理可注入项目规则；Explore与profile注入开关参与判断",
+          "location": "child meta_user",
+          "condition": "按profile、内置Explore和规则加载门控",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/subagent.ts",
+              "line": 103,
+              "symbol": "request.profile.injectAgentsMd !== false"
+            }
+          ]
+        },
+        {
+          "name": "skills",
+          "description": "按profile选择子代理技能集合",
+          "location": "child meta_user/tools",
+          "condition": "按profile技能与父能力约束",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/subagent.ts",
+              "line": 189,
+              "symbol": "request.profile.skills,"
+            }
+          ]
+        },
+        {
+          "name": "toolset",
+          "description": "Explore只读搜索工具面和main完整工具面分离",
+          "location": "child tools",
+          "condition": "按profile及全局disallowlist",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/subagent.ts",
+              "line": 300,
+              "symbol": "toolset: builtInExplore ? \"explore\" : \"main\""
+            }
+          ]
+        },
+        {
+          "name": "resume",
+          "description": "恢复子会话历史，执行模型仍由本轮profile选择",
+          "location": "child history",
+          "condition": "子任务恢复",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/subagent.ts",
+              "line": 417,
+              "symbol": "恢复只导入历史"
+            }
+          ]
+        },
+        {
+          "name": "workflowActor / persona",
+          "description": "动态工作流身份契约叠加persona，跳过面向用户的动态行为段",
+          "location": "workflow child system",
+          "condition": "动态工作流actor路径；非customSystemPrompt",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/workflow-actor.ts",
+              "line": 70,
+              "symbol": "export function buildWorkflowActorIdentitySection"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hook_fields",
+      "name": "Hook output → model feedback",
+      "description": "Hook原始配置和控制字段不全发模型；只追踪实际呈现分支。",
+      "items": [
+        {
+          "name": "additionalContext / additional_context",
+          "description": "转additionalContexts后进入提醒或工具结果",
+          "location": "hook-derived message/tool result 或 harness control",
+          "condition": "Hook返回非空内容",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/hooks/output.ts",
+              "line": 48,
+              "symbol": "if (output.additionalContext)"
+            }
+          ]
+        },
+        {
+          "name": "systemMessage / reason",
+          "description": "Stop block时纳入额外上下文；其他事件可仅作为控制原因",
+          "location": "hook-derived message/tool result 或 harness control",
+          "condition": "Stop Hook请求继续/阻止结束时",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/hooks/output.ts",
+              "line": 44,
+              "symbol": "if (output.systemMessage) result.additionalContexts"
+            }
+          ]
+        },
+        {
+          "name": "decision / continue / stopReason",
+          "description": "控制阻断与继续，不能默认当作提示字段",
+          "location": "hook-derived message/tool result 或 harness control",
+          "condition": "按事件控制逻辑，返回原因可能投影工具失败/继续提示",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/hooks/output.ts",
+              "line": 20,
+              "symbol": "if (output.continue === false"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runtime_and_projection",
+      "name": "运行门控与结果投影",
+      "description": "真实条件和内部机制，单列以免误作提示字段。",
+      "items": [
+        {
+          "name": "runtime_mode / plan",
+          "description": "计划模式间隔注入完整/简短计划约束",
+          "location": "runtime reminder",
+          "condition": "planEnabled 且间隔满足",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/runtime-reminders.ts",
+              "line": 186,
+              "symbol": "export function buildRuntimeModeReminderBody"
+            }
+          ]
+        },
+        {
+          "name": "modelContent",
+          "description": "输出对象先按工具规则序列化、限制、artifact化后回填",
+          "location": "tool result",
+          "condition": "工具执行完成",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/tool/executor/result-serialization.ts",
+              "line": 55,
+              "symbol": "const modelContent = stringifyOutputForModel"
+            }
+          ]
+        },
+        {
+          "name": "responseJsonSchema",
+          "description": "记忆selector等辅助请求实际用schema，而不是泛称每轮必须有output contract",
+          "location": "auxiliary output parameter",
+          "condition": "memory selector调用",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/memory/recall/selector.ts",
+              "line": 89,
+              "symbol": "responseJsonSchema: MEMORY_SELECTOR_RESPONSE_SCHEMA"
+            }
+          ]
+        },
+        {
+          "name": "providerEntries / prompt",
+          "description": "记忆任务继承捕获上下文，再追加独立任务user prompt",
+          "location": "memory auxiliary messages",
+          "condition": "提取/Dream任务",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/project-memory-agent.ts",
+              "line": 81,
+              "symbol": "export function buildProjectMemoryAgentProviderMessages"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assembly_and_budgets",
+      "name": "组装排序、压缩与预算",
+      "description": "这些是改变实际输入选择/顺序/体积的机制，不是新增prompt字段。",
+      "items": [
+        {
+          "name": "orderSectionsForInjection",
+          "description": "system-stable→system-dynamic→meta_user-stable→meta_user-dynamic的固定排序",
+          "location": "assembly / messages projection / budget",
+          "condition": "ContextBuilder构建",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/builder.ts",
+              "line": 313,
+              "symbol": "function orderSectionsForInjection"
+            }
+          ]
+        },
+        {
+          "name": "skillMetadataBudget",
+          "description": "技能目录说明预算；超过时退化名称/别名/路径列表",
+          "location": "assembly / messages projection / budget",
+          "condition": "存在技能目录；调用方可覆盖预算",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/sections/skills.ts",
+              "line": 9,
+              "symbol": "const DEFAULT_SKILL_METADATA_BUDGET"
+            }
+          ]
+        },
+        {
+          "name": "assembleSystemMessages",
+          "description": "CLI前缀、stable正文、dynamic正文分块和缓存标记",
+          "location": "assembly / messages projection / budget",
+          "condition": "主ContextBuilder构建",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/builder.ts",
+              "line": 234,
+              "symbol": "private assembleSystemMessages"
+            }
+          ]
+        },
+        {
+          "name": "assembleMetaUserAttachments",
+          "description": "skills_listing与context_prefix分别聚合",
+          "location": "assembly / messages projection / budget",
+          "condition": "存在对应section",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/context/builder.ts",
+              "line": 282,
+              "symbol": "private assembleMetaUserAttachments"
+            }
+          ]
+        },
+        {
+          "name": "finalizeLatestNonSystemMessageCacheControl",
+          "description": "角色与位置投影完成后设置最后非system缓存断点",
+          "location": "assembly / messages projection / budget",
+          "condition": "applyCacheControl=true；skipCacheWrite时前移",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/provider-request-messages.ts",
+              "line": 292,
+              "symbol": "function finalizeLatestNonSystemMessageCacheControl"
+            }
+          ]
+        },
+        {
+          "name": "executeManualCompact",
+          "description": "显式手动摘要压缩",
+          "location": "assembly / messages projection / budget",
+          "condition": "用户请求compact",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/compact.ts",
+              "line": 45,
+              "symbol": "export async function executeManualCompact"
+            }
+          ]
+        },
+        {
+          "name": "autoCompactIfNeeded",
+          "description": "达到上下文阈值时自动摘要压缩",
+          "location": "assembly / messages projection / budget",
+          "condition": "自动压缩启用且阈值满足",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/compact.ts",
+              "line": 184,
+              "symbol": "export async function autoCompactIfNeeded"
+            }
+          ]
+        },
+        {
+          "name": "reactiveCompactAfterContextExceeded",
+          "description": "模型返回真实输入超窗后压缩并恢复",
+          "location": "assembly / messages projection / budget",
+          "condition": "实际context exceeded错误",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/compact.ts",
+              "line": 355,
+              "symbol": "export async function reactiveCompactAfterContextExceeded"
+            }
+          ]
+        },
+        {
+          "name": "shouldAutoCompact",
+          "description": "按有效上下文窗口、输出预留、buffer与usage/估算决定是否压缩",
+          "location": "assembly / messages projection / budget",
+          "condition": "压缩策略检查",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/compact/policy.ts",
+              "line": 90,
+              "symbol": "export function shouldAutoCompact"
+            }
+          ]
+        },
+        {
+          "name": "getMessagesToSummarize",
+          "description": "去掉上下文前缀，选择待摘要会话历史",
+          "location": "assembly / messages projection / budget",
+          "condition": "摘要压缩构造",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/compact/manual.ts",
+              "line": 61,
+              "symbol": "export function getMessagesToSummarize"
+            }
+          ]
+        },
+        {
+          "name": "COMPACT_PROMPT_TOO_LONG_RETRY_MARKER",
+          "description": "压缩请求本身过长时的早期历史截断提示",
+          "location": "assembly / messages projection / budget",
+          "condition": "压缩请求过长重试路径",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/compact/manual.ts",
+              "line": 56,
+              "symbol": "export const COMPACT_PROMPT_TOO_LONG_RETRY_MARKER"
+            }
+          ]
+        },
+        {
+          "name": "microcompactIfNeeded",
+          "description": "模型调用前对本地历史工具结果做微压缩",
+          "location": "assembly / messages projection / budget",
+          "condition": "按配置启用且触发",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/microcompact.ts",
+              "line": 24,
+              "symbol": "export async function microcompactIfNeeded"
+            }
+          ]
+        },
+        {
+          "name": "maybeLocalMicrocompactMessages",
+          "description": "保留最近工具结果组，旧可压缩工具内容替换清理占位",
+          "location": "assembly / messages projection / budget",
+          "condition": "阈值或空闲触发且达到最小token节省",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/compact/microcompact.ts",
+              "line": 85,
+              "symbol": "export function maybeLocalMicrocompactMessages"
+            }
+          ]
+        },
+        {
+          "name": "collectCompactableToolResultGroups",
+          "description": "只清理指定工具；默认不清错误；按assistant工具调用分组",
+          "location": "assembly / messages projection / budget",
+          "condition": "microcompact候选筛选",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/compact/microcompact.ts",
+              "line": 201,
+              "symbol": "function collectCompactableToolResultGroups"
+            }
+          ]
+        },
+        {
+          "name": "hasMediaToolResultContent",
+          "description": "image/video/file工具结果受保护不被微压缩清理",
+          "location": "assembly / messages projection / budget",
+          "condition": "工具结果含受保护媒体",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/compact/microcompact.ts",
+              "line": 253,
+              "symbol": "function hasMediaToolResultContent"
+            }
+          ]
+        },
+        {
+          "name": "MICROCOMPACT_CLEARED_TOOL_RESULT_MESSAGE",
+          "description": "旧工具正文被清理后的模型可见占位文案",
+          "location": "assembly / messages projection / budget",
+          "condition": "该工具结果被microcompact清理",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/compact/microcompact.ts",
+              "line": 14,
+              "symbol": "export const MICROCOMPACT_CLEARED_TOOL_RESULT_MESSAGE"
+            }
+          ]
+        },
+        {
+          "name": "serializeOutput / resultBudget",
+          "description": "按maxModelBytes/strategy裁剪或artifact保存，回传预览与截断说明",
+          "location": "assembly / messages projection / budget",
+          "condition": "工具返回结果超过预算或需artifact化",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/tool/executor/result-serialization.ts",
+              "line": 46,
+              "symbol": "export async function serializeOutput"
+            }
+          ]
+        },
+        {
+          "name": "projectMessagesForModelMediaPolicy",
+          "description": "先按模型媒体能力投影，再执行统一请求媒体预算",
+          "location": "assembly / messages projection / budget",
+          "condition": "主/辅助调用进入该模型策略边界",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/media-budget.ts",
+              "line": 51,
+              "symbol": "export function projectMessagesForModelMediaPolicy"
+            }
+          ]
+        },
+        {
+          "name": "projectMessagesForMediaBudget",
+          "description": "保护最新真实用户媒体；优先保留较新历史媒体，旧媒体用占位替换",
+          "location": "assembly / messages projection / budget",
+          "condition": "媒体编码总量超预算",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/media-budget.ts",
+              "line": 75,
+              "symbol": "export function projectMessagesForMediaBudget"
+            }
+          ]
+        },
+        {
+          "name": "DEFAULT_MODEL_REQUEST_MEDIA_BUDGET_BYTES",
+          "description": "模型请求媒体合计默认40MiB；当前附件本身超限则拒绝",
+          "location": "assembly / messages projection / budget",
+          "condition": "含媒体的模型请求",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/media-budget.ts",
+              "line": 28,
+              "symbol": "export const DEFAULT_MODEL_REQUEST_MEDIA_BUDGET_BYTES"
+            }
+          ]
+        },
+        {
+          "name": "projectMessagesForInputFormat",
+          "description": "按模型text/image/video/file能力决定保留/降级",
+          "location": "assembly / messages projection / budget",
+          "condition": "模型不支持输入媒体类型",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/media-capability.ts",
+              "line": 30,
+              "symbol": "export function projectMessagesForInputFormat"
+            }
+          ]
+        },
+        {
+          "name": "estimateCurrentModelInputTokens",
+          "description": "实际消息与来源条目的当前输入token估算",
+          "location": "assembly / messages projection / budget",
+          "condition": "预算与压缩决策",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/methods/compact.ts",
+              "line": 345,
+              "symbol": "export function estimateCurrentModelInputTokens"
+            }
+          ]
+        },
+        {
+          "name": "projectCompactMediaForRetry",
+          "description": "压缩重试时把媒体投影占位，保留工具关联和官方CUA帧约束",
+          "location": "compact request / post-compact history",
+          "condition": "摘要请求媒体重试路径",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/compact-media.ts",
+              "line": 19,
+              "symbol": "projectCompactMediaForRetry"
+            }
+          ]
+        },
+        {
+          "name": "buildPostCompactReadStateReminderEntries",
+          "description": "压缩后恢复最近Read文件内容或路径引用，去重已保留文件并应用文件数/token上限",
+          "location": "compact request / post-compact history",
+          "condition": "压缩完成且存在读文件状态",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/compact-post-reminders.ts",
+              "line": 8,
+              "symbol": "buildPostCompactReadStateReminderEntries"
+            }
+          ]
+        },
+        {
+          "name": "selectCompactEntries",
+          "description": "按assistant起始轮次分组选择摘要范围并保留近期组",
+          "location": "compact request / post-compact history",
+          "condition": "自动/手动压缩选择，按trigger决定近期保留",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/compact-selection.ts",
+              "line": 30,
+              "symbol": "selectCompactEntries"
+            }
+          ]
+        },
+        {
+          "name": "selectCompactEntriesAfterPromptTooLong",
+          "description": "摘要请求超长后把更多近期组移出摘要而保留原文",
+          "location": "compact request / post-compact history",
+          "condition": "摘要promptTooLong且仍可调整组数",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/compact-selection.ts",
+              "line": 59,
+              "symbol": "selectCompactEntriesAfterPromptTooLong"
+            }
+          ]
+        },
+        {
+          "name": "selectCompactEntriesForInitialPromptTooLong",
+          "description": "初次超长时按token缺口预选更多需保留近期组",
+          "location": "compact request / post-compact history",
+          "condition": "初始promptTooLong、可计算token差额且组数足够",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/core/src/runtime/helpers/compact-selection.ts",
+              "line": 103,
+              "symbol": "selectCompactEntriesForInitialPromptTooLong"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "instruction_discovery",
+      "name": "用户与项目规则发现",
+      "description": "真实默认是AGENTS.md，不是默认遍历所有目录规则或默认加载CLAUDE.md。",
+      "items": [
+        {
+          "name": "DEFAULT_PRIORITY_FILES",
+          "description": "默认候选文件仅AGENTS.md",
+          "location": "context source → request_user_context → context_prefix",
+          "condition": "未覆盖priorityFiles",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/context/index.ts",
+              "line": 24,
+              "symbol": "const DEFAULT_PRIORITY_FILES"
+            }
+          ]
+        },
+        {
+          "name": "resolveUserInstructions",
+          "description": "合并用户默认文件与最近的workspace规则来源",
+          "location": "context source → request_user_context → context_prefix",
+          "condition": "上下文source加载",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/context/index.ts",
+              "line": 94,
+              "symbol": "async function resolveUserInstructions"
+            }
+          ]
+        },
+        {
+          "name": "findDefaultUserInstructionFile",
+          "description": "从HOME/USERPROFILE目录读取.zcode/AGENTS.md",
+          "location": "context source → request_user_context → context_prefix",
+          "condition": "priorityFiles包含AGENTS.md且文件存在",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/context/index.ts",
+              "line": 229,
+              "symbol": "async function findDefaultUserInstructionFile"
+            }
+          ]
+        },
+        {
+          "name": "findInstructionFile",
+          "description": "从工作目录向项目根或文件系统根向上找，命中首个候选即返回",
+          "location": "context source → request_user_context → context_prefix",
+          "condition": "workspace规则查找；非全祖先规则累加",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/context/index.ts",
+              "line": 204,
+              "symbol": "async function findInstructionFile"
+            }
+          ]
+        },
+        {
+          "name": "dedupeInstructionFileCandidates",
+          "description": "用户规则与workspace规则候选按绝对路径去重",
+          "location": "context source → request_user_context → context_prefix",
+          "condition": "候选文件存在",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/context/index.ts",
+              "line": 142,
+              "symbol": "function dedupeInstructionFileCandidates"
+            }
+          ]
+        },
+        {
+          "name": "readInstructionSource / DEFAULT_MAX_BYTES",
+          "description": "逐来源默认最大100KiB；保留来源与截断标记",
+          "location": "context source → request_user_context → context_prefix",
+          "condition": "读取候选规则文件",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/context/index.ts",
+              "line": 159,
+              "symbol": "async function readInstructionSource"
+            }
+          ]
+        },
+        {
+          "name": "mergeInstructionSources",
+          "description": "按user→workspace顺序合并来源，正文保留文件路径及scope",
+          "location": "context source → request_user_context → context_prefix",
+          "condition": "存在成功读取规则",
+          "sources": [
+            {
+              "path": "apps/zcode-cli/packages/adapters/src/context/index.ts",
+              "line": 187,
+              "symbol": "function mergeInstructionSources"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

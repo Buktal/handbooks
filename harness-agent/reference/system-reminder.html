@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="system-reminder 速查表：构造→固化→投影拼接的完整机制，ZCode 全部 31 个来源清单与生命周期。可打印。">
+<title>速查 · system-reminder 全来源</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="site-brand" href="../index.html" aria-label="返回 Harness Agent 手册">
+      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M11 10v16m14-16v16M11 18h14" fill="none" stroke="white" stroke-width="2.5"/><circle cx="18" cy="18" r="3" fill="white"/></svg>
+      <span>Harness Agent</span>
+    </a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <a class="crumb" href="prompt-caching.html">缓存速查</a>
+    <span class="header-divider" aria-hidden="true">/</span>
+    <span class="crumb">system-reminder 全来源</span>
+    <span class="spacer"></span>
+    <button class="icon-button" id="theme-toggle" type="button"></button>
+  </div>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main class="lesson-body" id="main-content">
+<p class="lesson-meta">参考页 · 打印友好 · 缓存线附属 · 2026-10-16</p>
+<h1 class="lesson-title">system-reminder 全来源速查表<span>构造 → 固化 → 投影拼接</span></h1>
+
+<h2><span class="no">一</span>机制：一张图讲完</h2>
+<p><strong>构造</strong>（三种时机）→ <strong>固化</strong>（只增不减）→ <strong>投影拼接</strong>（发送前一次性组装）。前两步发生在 harness 内部消息流；第三步才决定最终字节流长什么样。</p>
+<p><strong>「合并」就是字符串拼接</strong>：多条消息的正文用空行（<code>\n\n</code>）首尾相连、共用一条消息的信封。拼接发生在投影阶段，<strong>不改内部记录</strong>——内部永远是独立条目，所以每次投影结果逐字节相同，缓存前缀稳定。</p>
+<pre><code><span class="syntax-comment">// 内部消息流（三条独立条目，各带来源标签）</span>
+① user（真实输入）      「帮我看看这个函数」
+② user（todo_reminder）  "&lt;system-reminder&gt;TODO：……&lt;/system-reminder&gt;"
+③ user（runtime_mode）   "&lt;system-reminder&gt;已切换模式……&lt;/system-reminder&gt;"
+
+<span class="syntax-comment">// 投影拼接后发出的字节流（一条消息，三个文本段空行相连）</span>
+user: 帮我看看这个函数\n\n&lt;system-reminder&gt;TODO：……&lt;/system-reminder&gt;\n\n&lt;system-reminder&gt;已切换模式……&lt;/system-reminder&gt;</code></pre>
+<p>「三种归宿」＝拼接时<strong>装进哪种信封</strong>：</p>
+<ol>
+  <li><strong>拼成一条 system 消息</strong>（升级路径）：多条 reminder 正文相连，套 <code>role:"system"</code> 信封；紧前面已是 system 消息则直接接在其尾部（provider-mid-conversation-system.ts:46、51-55）。</li>
+  <li><strong>拼进真实 user 消息</strong>（合并路径）：冒泡挪到真实 user 消息旁，正文相连共用 user 信封——本手册会话开头「CLAUDE.md 块 + git 块」同在一条 user 消息即此形态。</li>
+  <li><strong>自己单独一条 user 消息</strong>（降级路径）：位置非法不能拼给别人时，套独立 user 信封（legacy_synthetic，provider-mid-conversation-system.ts:150-159）。</li>
+</ol>
+<p><strong>固化</strong>的源码原话（plugin_reference 注释，source.ts:116-118）：「当轮生成后按 model-only synthetic notice 固化，<strong>后续只追加、不改写；冷恢复按原文重建以保持缓存前缀</strong>」。例外只有有意的缓存重置：compaction、rewind。</p>
+
+<h2><span class="no">二</span>构造时机：三大存储类（ZCode source.ts 三个数组）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>存储类</th><th>什么时候构造</th><th>数量</th><th>缓存角色</th></tr></thead>
+  <tbody>
+    <tr><td>PREFIX（前缀源）</td><td>会话开始 / 集合变更时，头部区一次写成</td><td>2</td><td>头部区：集合一变大半径</td></tr>
+    <tr><td>PERSISTED（持久源）</td><td>事件发生那一刻构造并落盘冻结</td><td>17</td><td>冻结在发生地，零后续成本</td></tr>
+    <tr><td>PER_REQUEST（当轮源）</td><td>组装当轮请求时按需生成，生成即固化</td><td>12</td><td>长在尾部，天然零伤害</td></tr>
+  </tbody>
+</table></div>
+
+<h2><span class="no">三</span>来源全集（31 个）</h2>
+<p>通道＝投递位置；生命周期＝描述符里更细的粒度（三大类是存储语义，生命周期共 7 值）。含义按源码命名与注释整理，注释实锤处已注明。</p>
+
+<h3>前缀源（2）</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>来源</th><th>通道</th><th>生命周期</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr><td><code>context_prefix</code></td><td>request_prefix</td><td>request_prefix</td><td>上下文前缀（项目说明等头部区内容）</td></tr>
+    <tr><td><code>skills_listing</code></td><td>request_prefix</td><td>request_prefix</td><td>技能清单</td></tr>
+  </tbody>
+</table></div>
+
+<h3>持久源（17）</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>来源</th><th>通道</th><th>生命周期</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr><td><code>agent_listing_delta</code></td><td>current_turn</td><td>resume_history</td><td>子代理列表增量（恢复历史时补齐）</td></tr>
+    <tr><td><code>todo_reminder</code></td><td>current_turn</td><td>per_current_turn</td><td>任务清单提醒</td></tr>
+    <tr><td><code>task_status</code></td><td>mid_turn_event</td><td>mid_turn_event</td><td>任务状态事件</td></tr>
+    <tr><td><code>tool_result_warning</code></td><td>tool_result</td><td>tool_result</td><td>工具结果内联警告（注释实锤：只内联 Read 等结果、不独立成消息、不持久化）</td></tr>
+    <tr><td><code>resume_referenced_session_context</code></td><td>history_continuity</td><td>resume_history</td><td>恢复会话时带入的引用上下文</td></tr>
+    <tr><td><code>plan_file_reference</code></td><td>history_continuity</td><td>resume_history</td><td>计划文件引用</td></tr>
+    <tr><td><code>resume_goal_state</code></td><td>history_continuity</td><td>resume_history</td><td>恢复时的目标状态</td></tr>
+    <tr><td><code>goal_state_change</code></td><td>mid_turn_event</td><td>mid_turn_event</td><td>目标状态变化（因果保位、不冒泡——NON_BUBBLING 注释实锤）</td></tr>
+    <tr><td><code>plugin_reference</code></td><td>current_turn</td><td>per_current_turn</td><td>插件对话引用（注释实锤：当轮固化、冷恢复原文重建）</td></tr>
+    <tr><td><code>bot_topic_context</code></td><td>history_continuity</td><td>resume_history</td><td>机器人话题上下文</td></tr>
+    <tr><td><code>target_continuation</code></td><td>real_user</td><td>real_user</td><td>目标续跑的 model-only user（isMeta=false，视作真实输入）</td></tr>
+    <tr><td><code>goal_completion_verification</code></td><td>tool_result</td><td>tool_result</td><td>目标完成校验（走工具结果通道）</td></tr>
+    <tr><td><code>rewind_notice</code></td><td>history_continuity</td><td>resume_history</td><td>会话回滚告知</td></tr>
+    <tr><td><code>conversation_fork</code></td><td>history_continuity</td><td>resume_history</td><td>会话分叉边界（注释实锤：必须位于新问题之前，不走 MCS）</td></tr>
+    <tr><td><code>selection_side_chat</code></td><td>history_continuity</td><td>resume_history</td><td>辅助侧聊边界（同上，保因果位置）</td></tr>
+    <tr><td><code>queued_system_notification</code></td><td>mid_turn_event</td><td>mid_turn_event</td><td>排队的系统通知</td></tr>
+    <tr><td><code>shell_environment_change</code></td><td>mid_turn_event</td><td>mid_turn_event</td><td>shell 环境变化</td></tr>
+  </tbody>
+</table></div>
+
+<h3>当轮源（12）</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>来源</th><th>通道</th><th>生命周期</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr><td><code>incoming_message</code></td><td>mid_turn_event</td><td>mid_turn_event</td><td>中途收到的消息（用户/队友在运行中发来）</td></tr>
+    <tr><td><code>hook_context</code></td><td>current_turn</td><td>per_current_turn</td><td>hook 注入的上下文</td></tr>
+    <tr><td><code>memory_update</code></td><td>current_turn</td><td>per_current_turn</td><td>记忆更新</td></tr>
+    <tr><td><code>relevant_memory</code></td><td>current_turn</td><td>per_current_turn</td><td>相关记忆召回</td></tr>
+    <tr><td><code>runtime_mode</code></td><td>current_turn</td><td>per_current_turn</td><td>运行时模式变更</td></tr>
+    <tr><td><code>plan_mode_exit</code></td><td>current_turn</td><td>runtime_local</td><td>退出计划模式</td></tr>
+    <tr><td><code>output_style</code></td><td>current_turn</td><td>per_current_turn</td><td>输出风格</td></tr>
+    <tr><td><code>date_change</code></td><td>current_turn</td><td>runtime_local</td><td>日期变化（跨天）</td></tr>
+    <tr><td><code>referenced_session_context</code></td><td>current_turn</td><td>per_current_turn</td><td>当轮引用的会话上下文</td></tr>
+    <tr><td><code>model_anomaly</code></td><td>mid_turn_event</td><td>mid_turn_event</td><td>模型异常</td></tr>
+    <tr><td><code>prompt_attachment</code></td><td>current_turn</td><td>per_current_turn</td><td>提示附件</td></tr>
+    <tr><td><code>diagnostics</code></td><td>mid_turn_event</td><td>mid_turn_event</td><td>诊断信息</td></tr>
+  </tbody>
+</table></div>
+
+<h2><span class="no">四</span>特殊通道与例外</h2>
+<ul>
+  <li><strong>tool_result 通道</strong>（<code>tool_result_warning</code>、<code>goal_completion_verification</code>）：警告直接写进工具结果的文本里，不作为独立消息存在、不占消息槽位。</li>
+  <li><strong>real_user 通道</strong>（<code>target_continuation</code>）：唯一 isMeta=false 的来源——它是 harness 代写的「目标续跑」user 消息，被当作真实输入对待，不做 reminder 处理。</li>
+  <li><strong>resume_history</strong>：冷恢复会话时按事件日志原文逐字节重建（保缓存前缀），不是重新生成。</li>
+  <li><strong>runtime_local</strong>（<code>plan_mode_exit</code>、<code>date_change</code>）：运行时本地状态，只在状态实际变化的那轮生成。</li>
+  <li><strong>8 个保位源</strong>（NON_MID_CONVERSATION_SYSTEM_SOURCES）：context_prefix、resume_referenced_session_context、conversation_fork、selection_side_chat、plan_file_reference、target_continuation、tool_result_warning、goal_completion_verification——拒绝升级为原生 system，保因果位置。</li>
+</ul>
+
+<nav class="chapter-navigation">
+  <a href="prompt-caching.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><div><span>返回</span><strong>提示缓存速查表</strong></div></a>
+  <a class="next-chapter" href="../index.html#ch5"><div><span>母题</span><strong>手册第 5 章 · 上下文工程</strong></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+</nav>
+</main>
+
+<footer class="site-footer">
+  <div class="page-width">
+    <div><strong>Harness Agent · 参考</strong><span>system-reminder 全来源 —— 构造、固化、投影拼接。</span></div>
+    <p>来源：ZCode apps/zcode-cli/packages/core/src/system-reminder/source.ts（一手核验）。<a href="../index.html">返回手册 ↑</a></p>
+  </div>
+</footer>
+</body>
+</html>
