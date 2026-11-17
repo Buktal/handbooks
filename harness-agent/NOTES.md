@@ -114,6 +114,13 @@
 - demo 交付（同日）：reference/zcode-system-prompt-demo.md——默认路径全文 demo（▸ 标注不发送、省略号标硬编码出处）+ 硬编码 vs 可指定一张表 + 5 条覆盖通道（customSystemPrompt / outputStyle / addSection / agentsMd / 子代理 agentPrompt 与 workflowActor）；口径：改「你是谁/风格/规则」有通道，安全段+压缩指令+沟通守则无通道。解剖页 §五 挂链接。正文英文摘录只引已核对实文（cli_prefix/intro/安全段/gitStatus 框架/信封包装语），守则细节用省略号防凭空复原。
 - 第三仓追问：AgentScopeJava（D:/GitHub/AgentScopeJava，本地 fc600dcd2 2026-10-19 + 未提交工作区改动，按工作区版核对）——「哪些框架固定、哪些可动态改」。结论：框架（agentscope-core）零硬编码正文，sysPrompt 应用层给、空则不发 system（ReActAgent.java:980）；harness 模块焊死规矩不焊身份（子代理规约 # Subagent Context 必追加 HarnessAgentBuilderSupport.java:85-128、context-conventions.md jar 资源、辅助调用提示词、HARNESS_CONTEXT 信封、尾序 skills→workspace-env→plan-mode HarnessContextBuilder.java:453-480）；动态面=主 sysPrompt/子代理 base/技能/AGENTS.md+MEMORY.md+knowledge.md（token 预算截断）/plan mode；通道=ON_SYSTEM_PROMPT 中间件链可整条重写（:1052-1063）。教学口径：ZCode 产品（身份焊死开窄通道）vs AgentScopeJava 框架（身份留白焊规矩，通道=管道本身）；其 <HARNESS_CONTEXT> user 信封与 ZCode system-reminder 同构，可作跨 harness 收敛证据引用。未建参考页（单次追问），素材留在本条。
 
+### 追问：第 9 章是「ZCode harness 的组成」吗（2026-11-17）
+
+- 判决：是，但「组成」分三个口径——产品口径（9.1：三形态一个运行时，harness=apps/zcode-cli 子集，外壳在 harness 之外）；代码口径（9.2：contracts→core→adapters→bootstrap+cli/tui，即官方 architecture.md §二）；子系统口径（9.4–9.11：手册六子系统镜头→源码落点，教学划分而非仓库自带划分）。第 9 章给的是后两个口径，不是全仓库零件清单。
+- 本地基线漂移：ZCode 已从审计基线 aac4755 前进到 a9fe401e（2026-11-03，v3.17.2）。核对结果：四层架构、turn-loop.ts、subagent/runner.ts、architecture.md §二 均仍成立；两处手册声明已过期——①DWF 从 core/src/dynamic-workflow 搬出为独立包 packages/dynamic-workflow + dynamic-workflow-runtime（9.9「30+ 文件」如今不在 core）；②apps/zcode-cli/packages 现有 32 包，四层+入口之外新增 ~15 个 *-plugin（pdf/presentations/spreadsheets/office-runtime/plugin-creator/superpowers 等）+ bundled-skills/i18n/telemetry，9.2 表未列；③architecture-policy.yaml 移至仓库根（手册未写路径，无需改）。
+- 遗留：是否把 ②① 写进手册 9.2/9.9 待用户决定；已提示后续源码引用注意基线漂移（RESOURCES 所钉 aac4755 行号仍作历史快照有效）。
+- 无掌握证据，不新增 LR。
+
 ## SuperAgent 编排开课：DSH-SuperAgent-Prototype 三问（2026-11-03）
 
 - 背景：用户带读新仓 D:\GitHub\DSH-SuperAgent-Prototype（deepseek-ai/dsh-superagent-prototype，本地 e96d508 2026-10-31；DeepSeek Harness 团队研究原型，随设计文章《Exploring Super-agent Design: Towards a More Autonomous Agent System》发布，README 明言部分设计未实现、与内部版有出入），自述「刚看完大概，不是很理解」，问三事：Router 怎么拆任务 / Worker 怎么认领 / 两者怎么通讯。
