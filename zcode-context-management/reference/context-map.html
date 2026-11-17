@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>架构与术语速查 · ZCode 上下文管理</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="../assets/style.css"><script src="../assets/theme.js"></script><script src="../assets/course.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../index.html">ZCode / 上下文管理</a><a class="back" href="../lessons/0001-follow-one-request.html">第一课</a><button id="theme-toggle" class="icon-button" type="button" aria-label="切换明暗主题"></button></header>
+<main class="standalone">
+  <p class="crumbs"><a href="../index.html">手册</a> / 架构与术语速查 · 支持打印</p>
+  <h1>上下文管理，一页回看</h1>
+  <p><a href="system-prompt-lifecycle.html">深入：系统提示词与公告的组成、作用和会话内更新时间</a>。</p>
+  <p class="summary-line">收集资料 → 组织当前历史 → 检查容量 → 准备模型请求 → 得到新结果，继续循环。</p>
+  <p>这是教学架构的压缩版，不是用户已经掌握这些概念的记录。组件的详细解释与核实来源见<a href="../index.html#elements">主手册</a>。</p>
+  <section class="chapter" id="three-places">
+    <h2>三个位置，先分清</h2>
+    <div class="table-wrap"><table><thead><tr><th>位置</th><th>有什么</th><th>容易误判之处</th></tr></thead><tbody>
+      <tr><td>磁盘与会话档案</td><td>项目文件、持久会话记录、启用时的记忆文件等。</td><td>存在某处，不代表已进入本次模型输入。</td></tr>
+      <tr><td>当前工作历史</td><td>供运行时继续工作的有序条目，压缩后可以重建。</td><td>内部来源、关联关系等不必全部发送给模型。</td></tr>
+      <tr><td>本次模型请求</td><td>整理后的消息、工具定义及相关请求参数。</td><td>它才直接决定模型这次拿到哪些工作材料。</td></tr>
+    </tbody></table></div>
+    <p class="source-note">核实：<a href="../index.html#s2">内部历史</a>、<a href="../index.html#s5">请求整理</a>、<a href="../index.html#s9">恢复</a>。</p>
+  </section>
+  <section class="chapter" id="components">
+    <h2>16 个元素，各记一句</h2>
+    <div class="table-wrap"><table><thead><tr><th>元素 / English</th><th>一句话作用</th></tr></thead><tbody>
+      <tr><td><a href="../index.html#element-sources">上下文来源</a><span class="term">Context sources</span></td><td>提供已加载规则、环境、用户输入等原始材料。</td></tr>
+      <tr><td><a href="../index.html#element-builder">基础提示组装</a><span class="term">Context builder</span></td><td>组织身份、工作规矩和基础内容。</td></tr>
+      <tr><td><a href="../index.html#element-announcements">上下文公告</a><span class="term">Announcements / reminders</span></td><td>向模型宣告状态，必要时补充变化与缺失规则。</td></tr>
+      <tr><td><a href="../index.html#element-history">当前工作历史</a><span class="term">Message history</span></td><td>维护供会话继续使用的有序记录。</td></tr>
+      <tr><td><a href="../index.html#element-coordinator">会话协调与循环</a><span class="term">Agent runtime / loop</span></td><td>安排准备输入、调用模型与执行工具的先后。</td></tr>
+      <tr><td><a href="../index.html#element-tools">本次工具清单</a><span class="term">Tool exposure / ToolSearch</span></td><td>告诉模型这次可申请什么动作、参数如何填写。</td></tr>
+      <tr><td><a href="../index.html#element-projection">发送前整理</a><span class="term">Request projection</span></td><td>把内部条目转换成实际模型消息。</td></tr>
+      <tr><td><a href="../index.html#element-adapter">服务商协议适配</a><span class="term">Provider adapter</span></td><td>按服务商接口格式发送并接收模型结果。</td></tr>
+      <tr><td><a href="../index.html#element-budget">容量计量与预算</a><span class="term">Context budget</span></td><td>根据用量、窗口与预留判断空间。</td></tr>
+      <tr><td><a href="../index.html#element-micro">局部清理</a><span class="term">Microcompact</span></td><td>启用且满足条件时，清理部分较旧工具结果正文。</td></tr>
+      <tr><td><a href="../index.html#element-compact">完整压缩</a><span class="term">Full compaction</span></td><td>用摘要、选中的近期段与必要状态建立新的工作历史。</td></tr>
+      <tr><td><a href="../index.html#element-store">会话存储与恢复</a><span class="term">Session storage / resume</span></td><td>持久保存会话事实，重新打开时恢复有效工作状态。</td></tr>
+      <tr><td><a href="../index.html#element-memory">项目长期记忆</a><span class="term">Project memory</span></td><td>启用时，复用跨会话仍有价值的项目知识。</td></tr>
+      <tr><td><a href="../index.html#element-subagent">子代理上下文</a><span class="term">Subagent context</span></td><td>为委派工作建立独立输入与历史，背景由启动方式决定。</td></tr>
+      <tr><td><a href="../index.html#element-snapshot">前缀快照与缓存</a><span class="term">Prompt snapshot / cache</span></td><td>快照帮助稳定前缀，缓存复用可命中的计算。</td></tr>
+      <tr><td><a href="../index.html#element-composition">组成统计</a><span class="term">Context composition</span></td><td>报告输入空间被哪些类别和条目占用。</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="chapter" id="four-mechanisms">
+    <h2>四种机制，各管一件事</h2>
+    <div class="table-wrap"><table><thead><tr><th>机制</th><th>记住这件事</th></tr></thead><tbody>
+      <tr><td>提示缓存 / Prompt caching</td><td>省重复计算；命中内容仍占上下文窗口。</td></tr>
+      <tr><td>上下文压缩 / Compaction</td><td>省当前空间；摘要可能损失原文细节。</td></tr>
+      <tr><td>会话恢复 / Resume</td><td>接续同一会话；按有效记录与压缩边界重建。</td></tr>
+      <tr><td>长期记忆 / Memory</td><td>复用跨会话知识；受启用条件与读取路径约束。</td></tr>
+    </tbody></table></div>
+    <p class="source-note">核实：主手册 <a href="../index.html#s8">[8]</a> <a href="../index.html#s9">[9]</a> <a href="../index.html#s13">[13]</a> <a href="../index.html#s16">[16]</a>。</p>
+  </section>
+  <section class="chapter" id="optimization">
+    <h2>Harness 上下文管理分析顺序</h2>
+    <p class="summary-line">按依赖关系走：从材料进入系统，一直追到模型返回，再检查长期状态与优化机制。</p>
+    <ol>
+      <li><strong>上下文来源</strong>：用户输入、项目指令、环境、文件、记忆。</li>
+      <li><strong>发现与读取</strong>：规则、技能、工具和资料怎样被找到，何时加载正文。</li>
+      <li><strong>基础提示组装</strong>：身份、稳定规矩与基础内容怎样组成前缀。</li>
+      <li><strong>动态上下文公告</strong>：模型、目录、日期、Git 等变化怎样告知模型。</li>
+      <li><strong>当前会话历史</strong>：用户消息、模型回复、工具调用、工具结果如何关联和排序。</li>
+      <li><strong>工具暴露</strong>：本次向模型提供哪些工具定义，如何按需发现更多工具。</li>
+      <li><strong>最终模型请求</strong>：内部历史和上下文怎样投影成实际消息、附件与工具清单。</li>
+      <li><strong>请求容量计量</strong>：哪些内容计入窗口、token 估算和服务商 usage 如何对照。</li>
+      <li><strong>预算与压缩决策</strong>：何时跳过、执行局部清理或进入完整压缩。</li>
+      <li><strong>压缩后的连续性</strong>：摘要、近期保留段、公告和文件线索怎样组成新历史。</li>
+      <li><strong>模型返回与工具循环</strong>：模型回复如何保存；工具如何执行，结果如何回到历史并进入下一次请求。</li>
+      <li><strong>会话持久化与恢复</strong>：关闭、重开、分支或回滚后，哪些状态能重建。</li>
+      <li><strong>跨会话长期记忆</strong>：保存、检索、更新和过期怎样与当前会话分工。</li>
+      <li><strong>子代理上下文边界</strong>：背景如何传入，子任务过程与结果怎样与父会话衔接。</li>
+      <li><strong>提示快照与缓存</strong>：当前前缀是否稳定，以及缓存复用和窗口容量的差别。</li>
+      <li><strong>观测与效果评估</strong>：比较输入组成、实际用量、任务结果与跨轮连续性。</li>
+    </ol>
+    <div class="callout"><p><strong>顺口溜：</strong>来源 → 发现 → 组装 → 公告 → 历史 → 工具 → 请求 → 计量 → 压缩 → 循环 → 恢复 → 记忆 → 子代理 → 缓存 → 评估。</p></div>
+    <p class="source-note">这是学习与分析用的固定顺序，不要求每个 Harness 都按同样的运行时先后执行；生命周期中的压缩、工具调用和公告会反复回到前面的步骤。来源依据：ZCode 主循环与上下文组成；上下文工程还涉及每次调用的材料选择。<a href="../index.html#s4">[4]</a><a href="../index.html#s15">[15]</a><a href="../index.html#s19">[19]</a></p>
+  </section>
+  <section class="chapter" id="terms">
+    <h2>阅读用的小词典</h2>
+    <div class="table-wrap"><table><thead><tr><th>词</th><th>在本手册中如何理解</th></tr></thead><tbody>
+      <tr><td>Context / 上下文</td><td>这次供模型处理的输入材料。</td></tr>
+      <tr><td>Context window / 上下文窗口</td><td>当前模型一次可处理内容的容量边界。</td></tr>
+      <tr><td>Token</td><td>模型处理内容时的计量单位，不与汉字一一对应。</td></tr>
+      <tr><td>Turn / 回合</td><td>围绕一次用户任务的运行过程，可包含多次模型请求。</td></tr>
+      <tr><td>Model request / 模型请求</td><td>一次将输入交给模型、取得输出的调用。</td></tr>
+      <tr><td>Tool call / 工具调用</td><td>模型提出的具体操作及参数；实际执行由 Harness 调度。</td></tr>
+      <tr><td>Tool result / 工具结果</td><td>工具执行返回的内容，写入历史后可参与后续请求。</td></tr>
+      <tr><td>System prompt / 系统提示</td><td>规定模型身份与行为的基础内容；内部可以分成多段。</td></tr>
+      <tr><td>Reminder / 公告或提醒</td><td>Harness 向模型补充的状态或规则内容；实际消息形式依模型能力选择。</td></tr>
+      <tr><td>Metadata / 元数据</td><td>Harness 用来管理来源、关联和状态等的内部信息，不等于模型收到的正文。</td></tr>
+      <tr><td>Summary / 压缩摘要</td><td>为接续当前会话而总结出的较短工作材料。</td></tr>
+      <tr><td>Preserved segment / 保留段</td><td>压缩时按策略选中、继续以原文进入新历史的一段内容。</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="chapter" id="questions">
+    <h2>理解卡住时，问这五句</h2>
+    <ol><li>这条信息现在存在哪里？</li><li>它有没有进入这一次模型请求？</li><li>它什么时候被读取，后来是否发生变化？</li><li>它有没有被清理、摘要或按能力调整？</li><li>它属于同一会话的进展，还是跨会话复用的知识？</li></ol>
+    <p>随时拿一个具体例子来问我；先定位信息，再看它经过哪些组件，会比同时记住所有术语更容易。</p>
+  </section>
+  <footer class="footer">核实基线：ZCode fec975905a2abd4c07e35c40d51fa097a2258ec9，2026-11-17。<a href="../index.html#sources">查看完整来源</a>。<br>可选一手背景阅读：<a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic：上下文工程</a>。</footer>
+</main>
+</body>
+</html>

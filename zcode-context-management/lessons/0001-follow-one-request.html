@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>第一课：模型何时知道？ · ZCode 上下文管理</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/theme.js"></script><script src="../assets/scenario.js" defer></script><script src="../assets/course.js" defer></script><script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../index.html">ZCode / 上下文管理</a><a class="back" href="../reference/context-map.html">架构速查</a><button id="theme-toggle" class="icon-button" type="button" aria-label="切换明暗主题"></button></header>
+<main class="standalone">
+  <p class="crumbs"><a href="../index.html#request">手册</a> / 第一课 · 约 6 分钟</p>
+  <h1>文件在项目里，<br>模型就知道了吗？</h1>
+  <p class="summary-line">只有<strong>进入这次模型输入的内容</strong>，才能直接成为这次推理的依据。</p>
+  <p>这一课只练一个能力：沿一次任务，判断一条信息什么时候从“存在某处”变成“模型这次能用”。先读两个小例子，再操作流程图，最后凭记忆作答。</p>
+  <section class="chapter" id="one-idea">
+    <h2>同一份文件，三个位置</h2>
+    <ol>
+      <li><strong>文件在磁盘。</strong>项目里有一个登录文件。模型知道项目路径，并不意味着已收到文件正文。</li>
+      <li><strong>工具结果在历史。</strong>模型申请读取，Harness 执行，读取结果追加到当前工作历史。</li>
+      <li><strong>内容在本次请求。</strong>Harness 准备下一次模型请求，把这个结果带上，模型才可以结合它继续分析。</li>
+    </ol>
+    <p>这三步不是一句“模型读了文件”能完全表达的。工具先执行，结果先回到 Harness，随后才进入模型的下一次工作。<sup><a href="../index.html#s2">[2]</a><a href="../index.html#s4">[4]</a><a href="../index.html#s5">[5]</a></sup></p>
+    <div class="callout"><p><strong>再换个例子：</strong>模型看到了“可以搜索日志”的工具说明，只表示它知道有这个能力。等搜索实际运行、结果进入下一次请求，它才知道搜到了什么。</p></div>
+  </section>
+  <section class="chapter" id="practice">
+    <h2>停在每一步，先猜一次</h2>
+    <p>点击下一步之前，先问自己：“现在模型能不能据文件正文分析？”第 4 步到第 5 步之间，最值得停一下。</p>
+    <div class="simulator" data-scenario>
+      <div class="sim-top"><span class="progress-text">加载流程</span><div class="step-dots" aria-label="选择步骤"></div></div>
+      <div class="sim-body" aria-live="polite"></div>
+      <div class="sim-nav"><button type="button" class="button" data-prev>上一步</button><button type="button" class="button primary" data-next>下一步</button></div>
+    </div>
+    <noscript><p>顺序：任务进入会话 → 首次模型请求 → 模型申请读文件 → 工具执行并返回 → 含结果的下一次模型请求 → 必要时压缩 → 关闭后可恢复。</p></noscript>
+    <p class="source-note">虚构任务，仅演示真实架构关系；并不表示真实模型一定选择该工具或找到示意中的故障。</p>
+  </section>
+  <section class="chapter" id="recall">
+    <h2>不看上文，判断三个场景</h2>
+    <div class="quiz" data-quiz="request-quiz"></div>
+    <script type="application/json" id="request-quiz">
+    {"title":"模型现在知道什么","questions":[
+      {"q":"第一次请求只告诉模型工作目录、任务和读取工具。它对文件正文的状态是？","options":["已经记住整个目录中的内容","已经收到所有源文件的正文","尚未收到那个文件正文内容","已经根据工具说明完成读取"],"answer":2,"explain":"工具说明提供操作能力，目录提供位置。正文仍需实际读取并进入输入。"},
+      {"q":"读取工具已经返回，下一次模型请求还没发出。新增的文件结果在哪？","options":["运行时维护的当前工作历史","模型服务商的长期记忆里面","项目全部技能说明正文里面","下一次模型的最终回答里面"],"answer":0,"explain":"结果先回到 Harness 的工作历史，随后参与下一次请求准备。"},
+      {"q":"压缩后，本次请求带摘要和选中的近期段。早期原文还能在界面翻到。正确的是？","options":["模型这次自动知道所有旧细节","摘要已经复原全部早期的原文","模型窗口已经解除原来的限制","可见记录与本次输入可能不同"],"answer":3,"explain":"持久档案与模型当前工作材料是两个视图。摘要接续进展，不能保证保留所有原文细节。"}
+    ]}
+    </script>
+    <div class="callout tip"><p><strong>本课的小收获：</strong>以后遇到“模型怎么不知道这个”，先检查那条信息是否进入了<strong>这一次请求</strong>。存在磁盘、显示在界面或曾经读过，都是线索，还不能代替本次输入。</p></div>
+    <p>明天再凭记忆说一遍：“文件 → 工具结果 → 工作历史 → 下次请求”，解释每个箭头发生了什么。你可以把答案发给我，我会针对卡住的一步重讲。</p>
+  </section>
+  <section class="chapter" id="reading">
+    <h2>可选的原始资料</h2>
+    <p>本课首选一手依据是 <a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/runtime/methods/turn-loop.ts">ZCode 主循环</a>；你不需要读它，相关行为已在上面解释。想读概念性文章，可以看 <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic 的上下文工程讲解</a>，先理解“选择有限的工作材料”这一点即可。</p>
+    <div class="actions"><a class="button primary" href="../index.html#architecture">回到完整架构图</a><a class="button" href="../reference/context-map.html#four-mechanisms">复习四种机制</a></div>
+  </section>
+  <footer class="footer">随时向我追问；你不需要用源码证明自己理解了。先把过程讲顺，再补更细的概念。</footer>
+</main>
+</body>
+</html>

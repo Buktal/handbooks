@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="不用读源码，理解 ZCode Harness 上下文管理：可点击架构图、16 个元素的职责、一次请求的全过程，以及缓存、压缩、恢复、长期记忆的区别。">
+  <title>ZCode 上下文管理 · 从一次请求看懂整体架构</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/theme.js"></script>
+  <script src="assets/scenario.js" defer></script>
+  <script src="assets/course.js" defer></script>
+  <script src="assets/quiz.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="#start">ZCode / 上下文管理</a>
+  <a class="back" href="../harness-agent/index.html">Harness 总览</a>
+  <button id="theme-toggle" class="icon-button" type="button" aria-label="切换明暗主题"></button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="章节导航">
+    <p>先看全景，再跟一次请求</p>
+    <a href="#basics">先弄清“上下文”</a>
+    <a href="#architecture">整体架构</a>
+    <a href="#elements">16 个元素的作用</a>
+    <a href="#request">跟着一次请求走</a>
+    <a href="#capacity">容量怎样管理</a>
+    <a href="#boundaries">四种机制分清楚</a>
+    <a href="#updates">信息何时更新</a>
+    <a href="reference/system-prompt-lifecycle.html">系统提示词与公告</a>
+    <a href="#check">检验是否理解</a>
+    <a href="#sources">核实依据</a>
+    <div class="extra">
+      <a href="lessons/0001-follow-one-request.html">第一课：模型何时知道？</a>
+      <a href="reference/context-map.html">架构与术语速查</a>
+    </div>
+  </nav>
+  <main class="content" id="main">
+    <div class="intro" id="start">
+      <p class="meta">ZCode Harness 专题 · 概念讲解版 · 核实于 2026-11-17</p>
+      <h1>模型此刻，<br>到底知道什么？</h1>
+      <p class="lead">上下文管理，就是让模型在每次工作时，拿到<strong>足够、相关、放得下</strong>的材料，并在长任务中接得上前面的进展。</p>
+      <p>这份手册先讲清全貌，再拆开各个元素。你不需要读代码；页面里的流程来自 ZCode 当前实现，例子使用虚构的登录排障任务。</p>
+      <div class="actions"><a class="button primary" href="#architecture">从架构图开始</a><a class="button" href="lessons/0001-follow-one-request.html">先学 6 分钟短课</a><a class="button" href="reference/context-map.html">打开速查表</a></div>
+    </div>
+
+    <section class="chapter" id="basics">
+      <h2><span class="section-no">01</span>先弄清“上下文”</h2>
+      <p class="summary-line">上下文（Context）是<strong>这次交给模型作为输入的材料</strong>，不只是你刚打的一句话。</p>
+      <div class="mini-grid">
+        <div><h3>可能包含什么？</h3><p>行为规则、项目指令、当前环境、用户任务、先前对话、工具返回结果、压缩摘要，以及本次可用的工具定义。图片等附件也可能参与输入。<sup><a href="#s1">[1]</a><a href="#s3">[3]</a><a href="#s5">[5]</a></sup></p></div>
+        <div><h3>为什么要“管理”？</h3><p>材料会越来越多，模型一次能处理的容量却有限。还要决定哪些信息按原样保留、哪些用摘要接续、哪些需要在变化后补充。<sup><a href="#s6">[6]</a><a href="#s8">[8]</a></sup></p></div>
+      </div>
+      <div class="callout"><p><strong>先记住三个位置：</strong>磁盘与会话档案里存着的资料 → Harness 当前维护的工作历史 → 这一次发给模型的请求。它们有联系，内容并不总相同。</p><p>例如：项目里有一个文件，不代表模型已经读过；界面还能翻到早期对话，也不代表本次请求带着全部早期原文。<sup><a href="#s2">[2]</a><a href="#s8">[8]</a><a href="#s9">[9]</a></sup></p></div>
+      <p><strong>Harness</strong>可以理解为包在模型外面的工作系统：接收任务，准备输入，调用模型，执行工具，再把结果交回模型继续工作。<strong>模型负责给出回答或提出工具调用，Harness 负责把整个过程运行起来。</strong><sup><a href="#s4">[4]</a></sup></p>
+    </section>
+
+    <section class="chapter" id="architecture">
+      <h2><span class="section-no">02</span>先看整体：材料怎样变成请求</h2>
+      <p>主线只有一条：<strong>收集材料 → 在会话里组织 → 处理容量 → 整理并发送 → 得到新结果，再循环。</strong>下图按职责归组，是帮助理解的架构视图；不是源码目录，也不表示所有组件每次都会执行。</p>
+      <div class="architecture">
+        <div class="map-header">点击任一组件，下方会解释它收什么、产出什么，以及为什么需要它。</div>
+        <div class="flow-scroll">
+          <svg class="flow-overview" viewBox="0 0 1000 150" role="img" aria-labelledby="flow-title flow-description">
+            <title id="flow-title">一次请求的主线与工具结果反馈</title>
+            <desc id="flow-description">来源进入会话历史，经过容量检查和请求整理后发送给模型。模型提出工具调用时，Harness 执行，结果回到历史，再准备下一次请求。</desc>
+            <defs><marker id="flow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z"></path></marker></defs>
+            <path class="flow-arrow" d="M175 49 H222 M375 49 H422 M575 49 H622 M775 49 H822"></path>
+            <rect class="flow-box" x="25" y="20" width="150" height="58" rx="5"></rect><text x="100" y="56">信息来源</text>
+            <rect class="flow-box" x="225" y="20" width="150" height="58" rx="5"></rect><text x="300" y="56">会话历史</text>
+            <rect class="flow-box" x="425" y="20" width="150" height="58" rx="5"></rect><text x="500" y="56">容量检查</text>
+            <rect class="flow-box" x="625" y="20" width="150" height="58" rx="5"></rect><text x="700" y="56">请求整理</text>
+            <rect class="flow-box" x="825" y="20" width="150" height="58" rx="5"></rect><text x="900" y="56">模型</text>
+            <path class="flow-arrow" d="M900 80 V124 H300 V81"></path>
+            <rect class="flow-label" x="405" y="105" width="390" height="36"></rect><text class="flow-caption" x="600" y="129">工具调用 → Harness 执行 → 结果写回历史</text>
+          </svg>
+        </div>
+        <div class="map-grid">
+          <div class="map-lane"><h3>收集什么</h3>
+            <button class="node" type="button" data-node="sources">上下文来源<span>Context sources</span></button>
+            <div class="map-link">用户输入 · 项目指令<br>环境 · 文件与附件</div>
+            <button class="node" type="button" data-node="memory">项目长期记忆<span>Project memory · 启用时</span></button>
+            <div class="map-link">基础材料进入组装；<br>新输入、工具结果进入历史。</div>
+          </div>
+          <div class="map-lane"><h3>在会话里组织</h3>
+            <button class="node" type="button" data-node="builder">基础提示组装<span>Context builder</span></button>
+            <button class="node" type="button" data-node="announcements">上下文公告<span>Announcements / reminders</span></button>
+            <button class="node" type="button" data-node="history">当前工作历史<span>Message history</span></button>
+            <button class="node" type="button" data-node="coordinator">会话协调与循环<span>Agent runtime / loop</span></button>
+          </div>
+          <div class="map-lane"><h3>怎样装得下</h3>
+            <button class="node" type="button" data-node="budget">容量计量与预算<span>Context budget</span></button>
+            <button class="node" type="button" data-node="micro">局部清理<span>Microcompact · 显式启用时</span></button>
+            <button class="node" type="button" data-node="compact">完整压缩<span>Full compaction</span></button>
+            <div class="map-link">检查在发送前进行；<br>不需要压缩时直接继续。</div>
+          </div>
+          <div class="map-lane"><h3>准备这次模型请求</h3>
+            <button class="node" type="button" data-node="tools">本次工具清单<span>Tool exposure / ToolSearch</span></button>
+            <button class="node" type="button" data-node="projection">发送前整理<span>Request projection</span></button>
+            <button class="node" type="button" data-node="adapter">服务商协议适配<span>Provider adapter</span></button>
+            <div class="map-link"><strong>发给模型</strong><br>回答，或提出工具调用。</div>
+          </div>
+        </div>
+        <div class="loop-strip"><strong>循环：</strong><span>模型提出工具调用 → Harness 执行 → 工具结果进入历史 → 准备下一次请求。</span></div>
+        <div class="loop-strip"><strong>贯穿主线的支持：</strong>
+          <button class="button" type="button" data-node="store">会话存储与恢复</button>
+          <button class="button" type="button" data-node="snapshot">前缀快照与缓存</button>
+          <button class="button" type="button" data-node="subagent">子代理上下文</button>
+          <a class="button" href="reference/context-map.html#optimization">按顺序分析如何优化</a>
+          <button class="button" type="button" data-node="composition">组成统计</button>
+        </div>
+        <div class="inspector" id="inspector" tabindex="-1" aria-live="polite"><p>组件的完整解释也列在下一节；关闭脚本后仍可阅读。</p></div>
+      </div>
+      <p class="source-note">运行顺序核实：[4]；组件职责证据见下一节对应标注。工具清单与消息整理在请求准备中配套产生；图中分开画，是为了区分两种输出。</p>
+    </section>
+
+    <section class="chapter" id="elements">
+      <h2><span class="section-no">03</span>每个元素到底负责什么</h2>
+      <p>先理解加粗的一句话。需要更多细节时再展开；无须记住所有英文名称。</p>
+      <div class="element-grid">
+        <details class="element" id="element-sources"><summary>上下文来源 <span>Context sources</span></summary><div class="element-body"><p><strong>提供工作要用到的原始资料。</strong></p><p><strong>收什么：</strong>用户输入、附件、已加载的指令文件、工作目录与宿主环境；工具随后还会带回文件、命令或外部服务的结果。</p><p><strong>交给谁：</strong>基础材料交给组装与公告流程；对话输入和工具结果进入工作历史。读取工作区基础信息的接口与实际文件读取实现分开。</p><p><strong>例子：</strong>自动加载的项目规则可以告诉模型“修改后要验证”；某个业务文件的正文仍需经读取等路径进入请求。<sup><a href="#s1">[1]</a><a href="#s2">[2]</a></sup></p></div></details>
+        <details class="element" id="element-builder"><summary>基础提示组装 <span>Context builder</span></summary><div class="element-body"><p><strong>把身份、工作规矩和基础材料组织成有次序的内容。</strong></p><p><strong>输入 → 输出：</strong>会话配置、来源快照与可用能力 → 系统消息、待宣告的上下文正文，以及内部统计信息。</p><p><strong>为什么需要：</strong>不同种类的规则有固定组织方式。ZCode 的工具定义由请求的工具字段携带；环境与模型等事实通过运行时公告发送。</p><p><strong>例子：</strong>“你如何与用户协作”属于基础规则；“现在工作目录在哪里”属于会变化的运行事实。<sup><a href="#s1">[1]</a><a href="#s3">[3]</a></sup></p></div></details>
+        <details class="element" id="element-announcements"><summary>上下文公告 <span>Announcements / reminders</span></summary><div class="element-body"><p><strong>把 Harness 掌握的规则与状态告诉模型，并在需要时补充变化。</strong></p><p><strong>输入 → 输出：</strong>当前上下文、已经宣告过什么 → 新的公告条目；重复检查通常不会重复追加同样内容。</p><p><strong>为什么需要：</strong>目录、模型、日期等会变化；压缩也可能移除旧公告。模型要收到相关文字才能据此工作。</p><p><strong>例子：</strong>换了目录后补环境变化；压缩后补回缺失的必要规则。指令文件重读有自己的时机，不能据此推断每次发请求都会重读磁盘。<sup><a href="#s3">[3]</a><a href="#s8">[8]</a></sup></p></div></details>
+        <details class="element" id="element-history"><summary>当前工作历史 <span>Message history</span></summary><div class="element-body"><p><strong>维护当前会话供后续工作使用的有序记录。</strong></p><p><strong>放什么：</strong>系统前缀、用户输入、模型回复与工具调用、工具结果，以及上下文公告。内部还记录来源、关联关系、压缩边界等信息。</p><p><strong>交给谁：</strong>下一次请求的准备流程从这些条目生成模型输入；完整压缩会重建这份工作历史。</p><p><strong>例子：</strong>“读登录文件”的调用和读到的内容要对应起来。Harness 使用的来源标签不等于模型直接读到的字段。<sup><a href="#s2">[2]</a><a href="#s5">[5]</a><a href="#s8">[8]</a></sup></p></div></details>
+        <details class="element" id="element-coordinator"><summary>会话协调与循环 <span>Agent runtime / loop</span></summary><div class="element-body"><p><strong>决定各个组件何时运行，让任务能一轮轮继续。</strong></p><p><strong>协调什么：</strong>准备工具与上下文、容量检查、补充公告、准备请求、调用模型、处理返回结果。</p><p><strong>例子：</strong>你发出一次任务后，模型可能先读文件、再查看日志、再回答。一次用户任务可以包含多次模型请求。</p><p><strong>读图方法：</strong>它是整个过程的协调者，不是请求正文中的又一段文字。<sup><a href="#s4">[4]</a></sup></p></div></details>
+        <details class="element" id="element-tools"><summary>本次工具清单 <span>Tool exposure / ToolSearch</span></summary><div class="element-body"><p><strong>让模型知道这次可以申请哪些动作、参数怎么填。</strong></p><p><strong>输入 → 输出：</strong>当前作用域的工具目录、模型能力、已发现的工具 → 本次发送的工具定义与相关公告。</p><p><strong>为什么需要：</strong>工具可能很多。ZCode 支持按模型能力与配置选择工具搜索方式，部分工具可以延迟暴露；技能目录则先介绍“有哪些技能”，技能正文按使用路径加载。</p><p><strong>例子：</strong>看到“读取文件”工具说明，不等于文件已被读取；看到技能名字，也不等于已收到全部技能正文。<sup><a href="#s5">[5]</a><a href="#s10">[10]</a></sup></p></div></details>
+        <details class="element" id="element-projection"><summary>发送前整理 <span>Request projection</span></summary><div class="element-body"><p><strong>把内部工作条目变成这次模型真正要接收的消息。</strong></p><p><strong>输入 → 输出：</strong>内部历史及本次模型能力 → 模型消息；内部来源与统计关联另行保留。</p><p><strong>做什么：</strong>安排公告位置、选择模型支持的公告表达方式、按能力处理部分合并与过滤、设置缓存标记，并去掉不应发送的内部元数据。</p><p><strong>例子：</strong>同一条环境公告可以按能力投影为对话中的系统消息，或带系统提醒标签的消息。模型能看到公告正文，但不会自动看到 Harness 的整个内部账本。<sup><a href="#s5">[5]</a></sup></p></div></details>
+        <details class="element" id="element-adapter"><summary>服务商协议适配 <span>Provider adapter</span></summary><div class="element-body"><p><strong>按本次模型服务要求的格式，把消息与工具定义发出去。</strong></p><p><strong>输入 → 输出：</strong>内部统一的模型请求 → 具体服务商接受的协议；返回内容再转换成统一结果。</p><p><strong>为什么需要：</strong>不同接口对系统内容、工具调用和内容块的表达方式不完全一致。内部多段系统消息，在部分兼容接口出口会合并成开头的一条。</p><p><strong>例子：</strong>整理好的同一份工作材料，需要用收件方接受的格式投递。媒体也会在发送链路按模型能力与体积预算处理。<sup><a href="#s11">[11]</a></sup></p></div></details>
+        <details class="element" id="element-budget"><summary>容量计量与预算 <span>Context budget</span></summary><div class="element-body"><p><strong>判断材料已经有多大，以及还要为后续输出留多少空间。</strong></p><p><strong>依据：</strong>当前模型的上下文窗口、估算用量、可用的服务商用量事实，以及输出预留与安全缓冲。</p><p><strong>交给谁：</strong>把判断交给自动压缩等流程。窗口大小不是“聊天页能显示几条消息”，也不是固定等于某个默认值。</p><p><strong>例子：</strong>换到更小的模型窗口，原本放得下的材料可能需要先压缩。下方模拟器展示当前默认公式中的容量关系。<sup><a href="#s6">[6]</a></sup></p></div></details>
+        <details class="element" id="element-micro"><summary>局部清理 <span>Microcompact</span></summary><div class="element-body"><p><strong>按规则清理可清理的较旧工具结果正文，保留调用关系与近期结果。</strong></p><p><strong>输入 → 输出：</strong>符合条件的工具结果 → 较短的占位内容；不调用模型生成摘要。</p><p><strong>启用条件：</strong>当前实现需要显式启用该能力；开启后还要满足触发条件。不能把它当成每次请求默认都会发生的动作。</p><p><strong>例子：</strong>很早的一段长搜索结果被清理，近期相关结果仍保留。清理让输入变短，也意味着旧正文不再完整存在于当前工作历史里。<sup><a href="#s7">[7]</a></sup></p></div></details>
+        <details class="element" id="element-compact"><summary>完整压缩 <span>Full compaction</span></summary><div class="element-body"><p><strong>把较长的旧过程转换成摘要，接上选中的近期内容与必要状态，形成新的工作历史。</strong></p><p><strong>输入 → 输出：</strong>要总结的历史及压缩要求 → 模型生成的摘要，再与保留段、必要公告等组合。支持自动、手动等触发路径。</p><p><strong>为什么需要：</strong>让长任务可以继续；它会专门调用模型总结，因此有开销，也可能遗漏细节。近期保留段由策略选择，不是固定永远保留所有最近消息。</p><p><strong>提交边界：</strong>摘要及压缩边界持久化成功后，才替换当前历史。新窗口还会补齐所需规则、文件线索和能力公告等。<sup><a href="#s8">[8]</a></sup></p></div></details>
+        <details class="element" id="element-store"><summary>会话存储与恢复 <span>Session storage / resume</span></summary><div class="element-body"><p><strong>把会话事实保存下来，在重新打开时重建有效工作状态。</strong></p><p><strong>保存什么：</strong>会话消息与相关事件、状态、压缩边界等；运行时通过存储接口使用，实际持久化由适配层承担。</p><p><strong>恢复什么：</strong>依据有效分支与压缩边界恢复工作历史，并恢复相关读取状态和提示快照等。</p><p><strong>例子：</strong>界面仍可保有早期会话记录，而当前模型沿摘要继续。重新打开也不会仅因旧记录还在，就把全部压缩前原文再次塞进窗口。<sup><a href="#s9">[9]</a><a href="#s12">[12]</a></sup></p></div></details>
+        <details class="element" id="element-memory"><summary>项目长期记忆 <span>Project memory</span></summary><div class="element-body"><p><strong>保存跨会话仍值得复用的项目知识。</strong></p><p><strong>当前路径：</strong>启用时，以记忆索引帮助模型找到相关记忆文件，再按需要读取详情。当前默认检索分支是索引路径，语义召回分支处于关闭状态。</p><p><strong>使用边界：</strong>记忆受配置和产品开关约束；不能假定任意桌面会话都已启用。它与压缩摘要分工不同：一个复用跨会话知识，一个接续当前会话。</p><p><strong>例子：</strong>“这个项目用某个验证命令”适合成为可复用知识；“刚才查到哪一步”主要靠当前会话历史与摘要接续。<sup><a href="#s13">[13]</a></sup></p></div></details>
+        <details class="element" id="element-subagent"><summary>子代理上下文 <span>Subagent context</span></summary><div class="element-body"><p><strong>为被委派的工作建立自己的模型输入与工作历史。</strong></p><p><strong>材料从哪来：</strong>子代理任务、启动方式指定的背景、对应指令和能力；具体继承或分叉范围由调用路径决定。</p><p><strong>为什么需要：</strong>不同任务可以各自积累过程。结果通过工具结果、通知等通道回到父会话，父会话再决定如何使用。</p><p><strong>例子：</strong>让一个子代理检查日志。它拥有独立上下文，并不意味着它自动知道父会话所有细节，也不意味着它的整段工作历史会自动进入父模型下一次请求。<sup><a href="#s14">[14]</a></sup></p></div></details>
+        <details class="element" id="element-snapshot"><summary>前缀快照与缓存 <span>Prompt snapshot / prompt cache</span></summary><div class="element-body"><p><strong>前缀快照帮助保持已发送规则的字节稳定；提示缓存让服务商复用可命中的前缀计算。</strong></p><p><strong>ZCode 做什么：</strong>带会话存储的主会话可以记录系统前缀快照，在同一模型等适用条件下复用；压缩成功会清除旧快照。工具表仍按当前请求准备。</p><p><strong>服务商做什么：</strong>能否命中与收益取决于服务商和实际请求。缓存内容仍属于请求上下文，窗口不会因此变大。</p><p><strong>例子：</strong>相同规则在多次请求中出现，可能更快、更省；这与把旧过程压成一份短摘要是两种机制。<sup><a href="#s12">[12]</a><a href="#s16">[16]</a></sup></p></div></details>
+        <details class="element" id="element-composition"><summary>上下文组成统计 <span>Context composition</span></summary><div class="element-body"><p><strong>告诉界面和消费方：输入空间主要被哪些材料占用。</strong></p><p><strong>统计什么：</strong>系统提示、指令、技能、工具定义、提醒、摘要与普通消息等类别及条目大小。估算与服务商实际用量有不同口径。</p><p><strong>输出什么：</strong>名称、大小、类别与修订等信息；查询还可以提供下一次请求的草稿预演。统计接口不给正文。</p><p><strong>例子：</strong>发现工具定义占了较大空间，才知道重点应检查工具暴露策略。统计帮助观察，具体压缩由预算与执行流程决定。<sup><a href="#s15">[15]</a></sup></p></div></details>
+      </div>
+      <div class="callout tip"><p><strong>不用背 16 个名字。</strong>能回答五个问题，就已经抓住了架构：材料从哪来？谁维护过程？这次怎么发？满了怎么办？关掉后怎样继续？</p></div>
+    </section>
+
+    <section class="chapter" id="request">
+      <h2><span class="section-no">04</span>跟着一次请求走</h2>
+      <p>假设你说：“帮我找出登录失败的原因。”点击下一步，重点观察<strong>工具读到内容的时刻</strong>与<strong>模型收到内容的时刻</strong>。这是教学示意，不是一次真实排障记录。</p>
+      <div class="simulator" data-scenario>
+        <div class="sim-top"><span class="progress-text">加载流程</span><div class="step-dots" aria-label="选择步骤"></div></div>
+        <div class="sim-body" aria-live="polite"></div>
+        <div class="sim-nav"><button class="button" type="button" data-prev>上一步</button><button class="button primary" type="button" data-next>下一步</button></div>
+      </div>
+      <noscript><p>流程：用户任务 → 准备首个请求 → 模型提出读取文件 → Harness 执行并记下结果 → 准备第二个请求 → 模型结合结果继续。历史过长时先压缩；关闭后靠存储恢复。</p></noscript>
+      <ol class="print-only print-scenario"><li>用户提出登录排障任务，文件正文仍在磁盘。</li><li>首个请求携带规则、公告、任务与本次工具定义。</li><li>模型提出读取文件，Harness 执行。</li><li>工具结果进入当前历史，此时尚未再次交给模型。</li><li>第二个请求把工具调用与结果交给模型继续判断。</li><li>若任务变长，成功压缩后用摘要、选中的近期段与必要状态接续。</li><li>关闭后重新打开，依据会话持久记录恢复有效工作历史。</li></ol>
+      <div class="callout"><p><strong>一次“用户回合”可以包含多次“模型请求”。</strong>工具结果进入历史后，通常还要再调用模型，模型才会结合结果提出下一步或给出最终答复。<sup><a href="#s4">[4]</a></sup></p></div>
+      <h3>如果展开“准备请求”，实际先后是什么？</h3>
+      <ol><li>准备本轮可用工具，收集本轮需要的上下文附件与公告。</li><li>检查局部清理，再检查完整自动压缩；不满足条件时跳过。</li><li>在压缩之后，补齐请求前需要的指令、会话 Git 上下文与日期公告，避免刚补好的内容又被压走。</li><li>配套准备本次工具清单与模型消息，再经过模型调用与协议适配发送。</li></ol>
+      <p class="source-note">这是已核实的主循环顺序的简化说明。重试、取消和恢复还会有分支；“检查”不代表一定追加内容或执行压缩。<a href="#s4">[4]</a></p>
+    </section>
+
+    <section class="chapter" id="capacity">
+      <h2><span class="section-no">05</span>容量怎样管理</h2>
+      <p><strong>Token</strong>是模型计量文本等内容的单位，不等于汉字数。<strong>上下文窗口</strong>是模型这次处理材料的容量边界；ZCode 还要考虑输出预留和安全缓冲。实际窗口从当前模型读取，200,000 是实现中的兜底值。<sup><a href="#s6">[6]</a></sup></p>
+      <div class="budget" data-budget>
+        <h3>动手调一次容量预算</h3>
+        <p class="muted">只演示完整自动压缩的容量公式。窗口与用量可以调，缓冲使用当前默认值；这些数字不代表你正在使用的会话。</p>
+        <div class="budget-controls">
+          <label>模型窗口<select data-window><option value="128000">128,000 tokens</option><option value="200000" selected>200,000 tokens</option><option value="256000">256,000 tokens</option></select></label>
+          <label>传入策略的最大输出参数<select data-output><option value="8000">8,000 tokens</option><option value="32000" selected>32,000 tokens</option></select></label>
+        </div>
+        <p><strong>触发阈值 = 窗口 − 输出预留 − 缓冲</strong><br><span class="budget-output" data-formula>200,000 − 21,000 − 13,000 = 166,000 tokens</span></p>
+        <label>假设判定用量为 <strong data-used>120,000</strong> tokens<input data-usage type="range" min="0" max="200000" step="1000" value="120000" aria-label="假设的上下文判定用量"></label>
+        <div class="meter" aria-hidden="true"><i class="used"></i><i class="free"></i><i class="buffer"></i><i class="reserved"></i></div>
+        <div class="budget-legend"><span>蓝：安全区内已用</span><span>浅灰：安全区余量</span><span>棕：缓冲</span><span>深灰：输出预留</span></div>
+        <p class="budget-state" data-budget-state aria-live="polite">尚未达到阈值。</p>
+        <p class="source-note">当前默认输出预留上限为 21,000，缓冲为 13,000；禁用压缩、历史不足、连续失败等条件仍可能使压缩不执行。实际用量判断还可能使用服务商返回的用量。这里不模拟所有门槛。<a href="#s6">[6]</a></p>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>手段</th><th>具体改变什么</th><th>你要注意什么</th></tr></thead><tbody>
+        <tr><td>工具按需暴露</td><td>控制本次带哪些工具定义及哪些只提供较短的发现信息。</td><td>依赖工具搜索模式与模型能力。<a href="#s10">[10]</a></td></tr>
+        <tr><td>局部清理</td><td>把符合条件的较旧工具结果正文替换成简短占位。</td><td>需要显式开启；不会生成内容摘要。<a href="#s7">[7]</a></td></tr>
+        <tr><td>完整压缩</td><td>用摘要接替较长的旧过程，组合选中的近期段与必要状态。</td><td>会调用模型，可能丢失细节；必要时重新读取原资料。<a href="#s8">[8]</a></td></tr>
+        <tr><td>媒体能力与体积处理</td><td>按模型能力及请求媒体体积预算调整媒体输入。</td><td>“能放下文字”还不代表图片等附件满足发送条件。<a href="#s11">[11]</a></td></tr>
+      </tbody></table></div>
+      <div class="callout note"><p><strong>压缩后的连续性需要专门维护。</strong>除了生成摘要，ZCode 还会处理近期保留段，补回需要的指令、环境、模型、计划线索、技能与工具发现等状态；文件恢复也有独立逻辑。不能把完整压缩理解成“只有一句总结”。<sup><a href="#s8">[8]</a></sup></p></div>
+    </section>
+
+    <section class="chapter" id="boundaries">
+      <h2><span class="section-no">06</span>四种容易混淆的机制</h2>
+      <div class="table-wrap"><table class="wide-table"><thead><tr><th>机制</th><th>回答哪个问题</th><th>例子</th><th>对本次输入的影响</th></tr></thead><tbody>
+        <tr><td><strong>提示缓存</strong><span class="term">Prompt caching</span></td><td>相同前缀的计算能否复用？</td><td>连续请求反复使用相同规则。</td><td>可降低命中部分的计算开销；这些内容仍占窗口。<a href="#s16">[16]</a></td></tr>
+        <tr><td><strong>上下文压缩</strong><span class="term">Compaction</span></td><td>当前会话太长，怎样继续？</td><td>用摘要接上旧排障过程。</td><td>改变工作历史与后续模型输入，通常变短。<a href="#s8">[8]</a></td></tr>
+        <tr><td><strong>会话恢复</strong><span class="term">Session resume</span></td><td>关闭后怎样接着同一条会话工作？</td><td>重新打开昨日任务。</td><td>从持久记录重建有效历史，再准备请求。<a href="#s9">[9]</a></td></tr>
+        <tr><td><strong>长期记忆</strong><span class="term">Project memory</span></td><td>换了会话，哪些知识还能复用？</td><td>项目约定、稳定的经验。</td><td>启用时提供记忆索引与按需读取的知识。<a href="#s13">[13]</a></td></tr>
+      </tbody></table></div>
+      <p class="summary-line">一句话记忆：<strong>缓存省重复计算，压缩省当前空间，恢复接同一会话，记忆复用长期知识。</strong></p>
+      <h3>一个例子，把四者串起来</h3>
+      <p>你连续排查登录故障：相同前缀可能<strong>命中缓存</strong>；过程太长，就用<strong>压缩摘要</strong>继续；晚上关闭后，第二天<strong>恢复这条会话</strong>；下次新建任务，若启用了项目记忆，可再利用已经保存的<strong>项目知识</strong>。</p>
+      <p>它们可以同时存在，但各有条件。保存进长期记忆也不保证每次请求都会自动带上每个记忆文件的全文。<sup><a href="#s13">[13]</a></sup></p>
+    </section>
+
+    <section class="chapter" id="updates">
+      <h2><span class="section-no">07</span>信息何时更新</h2>
+      <p><a href="reference/system-prompt-lifecycle.html">专题速查：system prompt 的组成顺序、每项作用、更新时间与公告类别</a>。</p>
+      <p>“已准备好资料”与“每次都重新读取所有资料”是两回事。下面这些时机，最容易影响理解。</p>
+      <div class="table-wrap"><table><thead><tr><th>信息</th><th>当前实现中的典型时机</th><th>应形成的直觉</th></tr></thead><tbody>
+        <tr><td>项目指令、记忆索引</td><td>初始化加载；完整压缩时有重读与重新宣告路径。请求前比较的是当前持有版本与已公告记录。</td><td>磁盘改了，不等于每次请求都会立即重读。<a href="#s1">[1]</a><a href="#s3">[3]</a><a href="#s8">[8]</a></td></tr>
+        <tr><td>当前环境、模型、输出风格</td><td>相关输入收集阶段，按状态与已公告内容决定是否追加；模型与环境有各自规则。</td><td>变化通过公告告诉模型，不是凭空变成模型知识。<a href="#s3">[3]</a></td></tr>
+        <tr><td>日期、Git 会话上下文</td><td>日期在请求前检查；Git 按当前窗口是否已有相关公告等条件决定采集，压缩后可能重新建立。</td><td>Git 内容是带时机的快照，不是持续直播。<a href="#s3">[3]</a></td></tr>
+        <tr><td>技能目录与工具目录</td><td>技能经会话运行时发现并持有；工具请求清单由当前工具范围、模型能力与发现状态准备。</td><td>“技能列出来”和“工具这次可调用”有不同流程。<a href="#s1">[1]</a><a href="#s10">[10]</a></td></tr>
+        <tr><td>文件正文</td><td>在读取工具等路径成功返回后进入历史，再参与后续请求；恢复或重读还有专门逻辑。</td><td>上次读取的内容是一次结果，不会自动追踪磁盘后续变化。<a href="#s2">[2]</a><a href="#s8">[8]</a></td></tr>
+        <tr><td>系统前缀</td><td>适用的主会话可使用模型匹配的已保存快照；完整压缩成功会清除快照。</td><td>为了稳定前缀，会话内并非每次都任意重写规则正文。<a href="#s12">[12]</a></td></tr>
+      </tbody></table></div>
+      <h3>子代理的位置：另开一个工作上下文</h3>
+      <p>主代理委派“检查日志”后，子代理在自己的上下文中积累工作过程。它能看到哪些背景，由启动方式和传入材料决定。它返回的结果再通过既定通道回到主会话，成为主代理后续工作的材料。<sup><a href="#s14">[14]</a></sup></p>
+      <div class="callout tip"><p><strong>最有用的排查问题：</strong>“这条信息现在只是存在某处，还是已经进入这一次模型输入？”沿着来源、历史、发送前整理三处去想，大多数困惑会变清楚。</p></div>
+    </section>
+
+    <section class="chapter" id="check">
+      <h2><span class="section-no">08</span>先凭记忆答，再看解释</h2>
+      <p>不需要记函数名。试着判断下列场景，答完会立即显示解释；明天再做一次，比刚看完连续重做更能检验记忆。</p>
+      <div class="quiz" data-quiz="overview-quiz"></div>
+      <script type="application/json" id="overview-quiz">
+      {"title":"架构自测","questions":[
+        {"q":"项目磁盘上有一个文件。模型什么时候才能据其正文推理？","options":["目录已经出现在环境公告","文件内容已进入本次输入","工具目录已经列出读取器","会话页面已经显示文件名"],"answer":1,"explain":"关键是正文是否进入这一次输入。目录、文件名、工具说明都不能代替正文。"},
+        {"q":"工具刚读完文件，结果已经写入工作历史。接下来哪个动作让模型利用结果？","options":["更新项目长期记忆的索引","清除模型前缀缓存的条目","把工具定义改成文件正文","发送含有结果的下次请求"],"answer":3,"explain":"结果先回到 Harness。后续模型请求携带它，模型才能结合它继续判断。"},
+        {"q":"同样的输入前缀命中了提示缓存。哪一项判断正确？","options":["这部分输入仍然占用窗口","这部分输入变成长期记忆","这部分输入无需参与请求","这部分输入已经自动压缩"],"answer":0,"explain":"缓存复用的是前缀计算，不能把窗口变大；压缩才会改变工作历史的内容与长度。"},
+        {"q":"界面仍可翻到压缩前的早期对话，这说明什么？","options":["本次模型也会读到全部原文","早期对话已经写入长期记忆","会话档案可以保有早期记录","本次输入已经不受窗口约束"],"answer":2,"explain":"界面展示与本次模型输入是不同视图。当前输入可能沿摘要和保留段继续。"},
+        {"q":"关于 ZCode 的局部清理，哪项符合当前实现？","options":["每次请求前都会生成新摘要","显式启用还需满足触发条件","清理后所有工具结果都保留","服务商自动在模型内部完成"],"answer":1,"explain":"局部清理是 Harness 的可选策略，清理符合条件的旧工具结果正文，不生成模型摘要。"},
+        {"q":"重新打开昨天的同一条会话，主要靠什么接续工作？","options":["服务商此前计算过的前缀缓存","项目中全部技能的完整说明书","当前模型参数中存下的旧对话","会话持久记录与有效压缩边界"],"answer":3,"explain":"恢复从存储重建有效工作历史。缓存与长期记忆都不能代替同一会话的持久记录。"}
+      ]}
+      </script>
+      <noscript><p>口头自测：文件内容何时对模型可见？缓存为什么不能增大窗口？压缩后界面与模型输入为何可能不同？随后对照速查表。</p></noscript>
+      <h3>最后用自己的话讲三句话</h3>
+      <ol><li>模型本次能看到的材料来自哪里？</li><li>工具结果怎样成为下一次模型推理的依据？</li><li>任务太长、关闭重开、跨会话复用，分别靠什么机制？</li></ol>
+      <p>如果某一步仍绕，直接问我：“用一个更小的例子讲讲这里。”你也可以把这三句话的答案发给我，我会根据你的理解调整下一课；不会仅因材料写完就把它记为“已掌握”。</p>
+      <div class="actions"><a class="button primary" href="lessons/0001-follow-one-request.html">用短课巩固一次请求</a><a class="button" href="reference/context-map.html">保存架构速查表</a></div>
+    </section>
+
+    <section class="chapter" id="sources">
+      <h2><span class="section-no">09</span>核实依据，可跳过</h2>
+      <p>以上是教学抽象，依据本地 ZCode 的当前实现核实。<strong>不要求阅读下面的源码或设计文档。</strong>它们用于保留证据与后续修订；数字与可选功能不能当成所有安装环境的固定配置。</p>
+      <p class="source-note">基线：ZCode <code>fec975905a2abd4c07e35c40d51fa097a2258ec9</code>，本地工作区干净，核实于 2026-11-17。下列链接固定到该提交；访问受仓库可见性限制时，可使用本地同版本。具体路径与说明也保存在本目录 RESOURCES.md。</p>
+      <ol class="sources">
+        <li id="s1"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/context/builder.ts">基础提示组装与内容分流</a>；结合运行时初始化与上下文来源契约，核实来源采集、系统消息、技能目录和上下文附件的边界。</li>
+        <li id="s2"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/agent/message-history.ts">内部消息历史</a>：普通消息、工具调用、上下文附件与来源元数据。</li>
+        <li id="s3"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/runtime/methods/context-refresh.ts">运行时公告与刷新规则</a>：环境、模型、日期、指令、Git，以及压缩后的重新宣告。</li>
+        <li id="s4"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/runtime/methods/turn-loop.ts">主循环准备顺序</a>：上下文收集、局部清理、自动压缩、请求前公告、请求准备；模型与工具执行在相邻运行时方法协作。</li>
+        <li id="s5"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/runtime/helpers/provider-request-messages.ts">模型消息投影</a>；配套请求准备同时产生工具暴露结果。</li>
+        <li id="s6"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/compact/policy.ts">完整自动压缩容量策略</a>：模型窗口、输出预留、缓冲、估算与实际用量来源、执行门槛。</li>
+        <li id="s7"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/compact/microcompact.ts">局部清理策略</a>；运行时方法要求显式开启，并按策略检查触发。</li>
+        <li id="s8"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/runtime/methods/compact-active.ts">完整压缩与新历史建立</a>：摘要调用、保留段、状态重申与提交顺序。</li>
+        <li id="s9"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/runtime/methods/resume.ts">恢复会话</a>：读取状态、提示快照、有效消息历史与压缩保留段。</li>
+        <li id="s10"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/tool/search/exposure.ts">工具暴露策略</a>；技能目录的正文生成见上下文技能段，二者职责不同。</li>
+        <li id="s11"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/adapters/src/model/system-message-compat.ts">协议边界的系统消息兼容</a>；发送链路另有媒体能力与体积预算处理。</li>
+        <li id="s12"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/runtime/helpers/prompt-snapshot.ts">主会话系统前缀快照</a>：适用条件、保存、恢复、清除与工具表边界。</li>
+        <li id="s13"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/docs/design/v2/memory/README.md">项目记忆契约</a>；当前索引与关闭的语义召回分支由本地实现核实，开关依运行入口与配置生效。</li>
+        <li id="s14"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/subagent/context-builder.ts">子代理基础上下文</a>；不同启动与分叉路径的继承范围另行决定。</li>
+        <li id="s15"><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/docs/design/v2/model/context-composition.md">上下文组成接口契约</a>：分类、估算、预演与只提供名称和大小的边界；具体字段以当前实现为准。</li>
+        <li id="s16"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic 一手资料：提示缓存</a>。补充理解重复上下文计算的复用；ZCode 自身的前缀快照与缓存标记规则仍以本地实现为准。</li>
+        <li id="s17"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context">Anthropic 一手资料：工具上下文管理</a>。将工具搜索、程序化调用、提示缓存与工具结果清理对应到不同的上下文压力；能力细节仅适用于该平台。</li>
+        <li id="s18"><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic 一手资料：上下文窗口</a>。了解特定 API 对工具与模型输入的窗口口径；跨服务商时须单独验证。</li>
+        <li id="s19"><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic 一手资料：Effective context engineering for AI agents</a>。背景资料讨论如何围绕期望结果筛选有效材料；主手册的架构与行为事实仍来自 ZCode 本地实现。</li>
+      </ol>
+      <p><strong>可选延伸阅读：</strong><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a>，解释为什么要管理模型工作时的材料；这是概念背景，不是 ZCode 组件清单。</p>
+    </section>
+    <footer class="footer">有不清楚的地方，随时问我。建议下次先用自己的话复述一次请求，再选择深入“压缩后的连续性”或“上下文公告”。<br>手册与共享组件保存在同一主题目录；离线阅读请保留 assets、lessons、reference 的相对位置。</footer>
+  </main>
+</div>
+</body>
+</html>

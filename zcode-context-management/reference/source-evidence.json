@@ -1,0 +1,247 @@
+{
+  "baseline": "fec975905a2abd4c07e35c40d51fa097a2258ec9",
+  "verifiedAt": "2026-11-17",
+  "scope": "local source verification; teaching abstraction, not runtime capture",
+  "files": [
+    {
+      "source": 1,
+      "file": "apps/zcode-cli/packages/core/src/context/builder.ts",
+      "anchor": "build(): ContextBuildResult",
+      "line": 83,
+      "claim": "基础提示与上下文内容分流",
+      "sha256": "7600c94100aeb3d545f95b951e31db53b03edfb707509837d5a67eb491022b2e"
+    },
+    {
+      "source": 1,
+      "file": "apps/zcode-cli/packages/core/src/runtime/methods/context.ts",
+      "anchor": "export async function ensureContextInitialized",
+      "line": 48,
+      "claim": "初始化来源、技能与记忆索引",
+      "sha256": "10e284a857bdf55c29316631c932bd0ca33447653a23daaf1d82c479598827bb"
+    },
+    {
+      "source": 1,
+      "file": "apps/zcode-cli/packages/contracts/src/interfaces/context-source.port.ts",
+      "anchor": "export interface ContextSourcePort",
+      "line": 113,
+      "claim": "上下文来源接口",
+      "sha256": "7810b7ce215ddb67b2c7df6911b7e36a4b24e1dc398620446f6d5543f50f8a2a"
+    },
+    {
+      "source": 1,
+      "file": "apps/zcode-cli/packages/adapters/src/context/index.ts",
+      "anchor": "export class NodeContextSourceAdapter",
+      "line": 33,
+      "claim": "来源读取实现",
+      "sha256": "a0dba4be809752ba286b709cd7c78e8f805bc59abcc61fbda20d6d494e375cf6"
+    },
+    {
+      "source": 2,
+      "file": "apps/zcode-cli/packages/core/src/agent/message-history.ts",
+      "anchor": "export interface RuntimeMessageMetadata",
+      "line": 86,
+      "claim": "内部历史与元数据",
+      "sha256": "dfb9d99b7c34c96eb87b95b77e571e07a1a1198e49a4eb31e87aa04a440c4c99"
+    },
+    {
+      "source": 3,
+      "file": "apps/zcode-cli/packages/core/src/runtime/methods/context-refresh.ts",
+      "anchor": "export async function appendRequestAnnouncements",
+      "line": 348,
+      "claim": "请求前公告与重申",
+      "sha256": "df16915dbd386df13904f0c53751aff3fe0ada6f5ceaa42b331f86921e08b8dc"
+    },
+    {
+      "source": 4,
+      "file": "apps/zcode-cli/packages/core/src/runtime/methods/turn-loop.ts",
+      "anchor": "await this.microcompactIfNeeded",
+      "line": 144,
+      "claim": "局部清理、完整压缩、请求前公告的顺序",
+      "sha256": "152197be42a7bed57baf1f034852e26c963f515045ace9da8e029de1e51881de"
+    },
+    {
+      "source": 5,
+      "file": "apps/zcode-cli/packages/core/src/runtime/helpers/provider-request-messages.ts",
+      "anchor": "export function buildProviderRequestMessages",
+      "line": 63,
+      "claim": "发送前消息整理与内部来源剥离",
+      "sha256": "0cb7c6ac49a3e94cb661503e98707242e8cc5063509fe479c6bc436caef7d898"
+    },
+    {
+      "source": 5,
+      "file": "apps/zcode-cli/packages/core/src/runtime/helpers/runtime-provider-request-messages.ts",
+      "anchor": "export function prepareRuntimeProviderRequest",
+      "line": 45,
+      "claim": "工具清单与消息配套准备",
+      "sha256": "2a9444b035e63798489109e6e9f3ef37512863b2fefc9910232affa23988921d"
+    },
+    {
+      "source": 6,
+      "file": "apps/zcode-cli/packages/core/src/compact/policy.ts",
+      "anchor": "export function getAutoCompactThreshold",
+      "line": 84,
+      "claim": "窗口、预留、缓冲与压缩判定",
+      "sha256": "ba1ddacbbfa26ec048ad07682a5b1929156afe83822f87f878676233530daa13"
+    },
+    {
+      "source": 7,
+      "file": "apps/zcode-cli/packages/core/src/compact/microcompact.ts",
+      "anchor": "export function maybeLocalMicrocompactMessages",
+      "line": 83,
+      "claim": "旧工具结果局部清理",
+      "sha256": "6276bd1c9a64d525592d6bfee7927759be611d9a2dfd2f5d37a2a67646c78c8b"
+    },
+    {
+      "source": 7,
+      "file": "apps/zcode-cli/packages/core/src/runtime/methods/microcompact.ts",
+      "anchor": "enabled: config.microcompact?.enabled === true",
+      "line": 110,
+      "claim": "显式开启边界",
+      "sha256": "798bc1e92e3fec40d0327bf92bfc99782b37612471ee904438546b07b7d5a86b"
+    },
+    {
+      "source": 8,
+      "file": "apps/zcode-cli/packages/core/src/runtime/methods/compact-active.ts",
+      "anchor": "const postCompactReminderEntries",
+      "line": 616,
+      "claim": "摘要与新历史的恢复项",
+      "sha256": "9af24c94773e478a6853f1563b516b80a7f164b5a1adccc16eadd9abe1f54050"
+    },
+    {
+      "source": 8,
+      "file": "apps/zcode-cli/packages/core/src/runtime/helpers/compact.ts",
+      "anchor": "export function buildPostCompactRuntimeEntries",
+      "line": 75,
+      "claim": "前缀、前置公告、摘要、保留段、后置恢复项",
+      "sha256": "47c4f75923fe3e1cec05115d5fc20260da763cc588fae3ad475de70820194df9"
+    },
+    {
+      "source": 8,
+      "file": "apps/zcode-cli/packages/core/src/runtime/methods/compact-persistence.ts",
+      "anchor": "export async function persistCompactTimeline",
+      "line": 83,
+      "claim": "压缩时间线持久化",
+      "sha256": "df7a2b038f4c1d43a036c878df3ecb671f4c9dc934bfcae6b1fd676f6435410f"
+    },
+    {
+      "source": 9,
+      "file": "apps/zcode-cli/packages/core/src/runtime/methods/resume.ts",
+      "anchor": "const hydration = await hydrateMessageHistoryFromSession",
+      "line": 185,
+      "claim": "恢复有效工作历史",
+      "sha256": "15c6510d6573cf063c62be77cf7daf9fcaf558263273cdf010a025c4f3e2655e"
+    },
+    {
+      "source": 9,
+      "file": "apps/zcode-cli/packages/adapters/src/storage/session-store/sqlite-session-store.ts",
+      "anchor": "class",
+      "line": 234,
+      "claim": "存储基础设施",
+      "sha256": "ccde84e533f1fef3cc1c4891fb36e2e9e75f41eaee1c5c387f4595e9557d41a7"
+    },
+    {
+      "source": 10,
+      "file": "apps/zcode-cli/packages/core/src/tool/search/exposure.ts",
+      "anchor": "export function buildToolExposure",
+      "line": 101,
+      "claim": "按工具作用域与能力准备工具清单",
+      "sha256": "ee141a56f9abd6a539ee6ce538c1c4562bf171cdf6f8456af4b785c98ec348bb"
+    },
+    {
+      "source": 10,
+      "file": "apps/zcode-cli/packages/core/src/context/sections/skills.ts",
+      "anchor": "export function buildSkillsSection",
+      "line": 17,
+      "claim": "技能元数据目录",
+      "sha256": "2ef9cf21fb2292b6c0d796514e210f85d9d9fdcf7e346a5536e367c65a083ff1"
+    },
+    {
+      "source": 10,
+      "file": "apps/zcode-cli/packages/core/src/tool/handlers/skill.ts",
+      "anchor": "Skill",
+      "line": 2,
+      "claim": "技能使用路径",
+      "sha256": "d03db63e6f1ea80a94f28952769eacfdfb20cc73a7a48678b4f8454e0ae7c3ee"
+    },
+    {
+      "source": 11,
+      "file": "apps/zcode-cli/packages/adapters/src/model/system-message-compat.ts",
+      "anchor": "export function normalizeOpenAiCompatibleSystemMessages",
+      "line": 6,
+      "claim": "协议出口系统消息合并",
+      "sha256": "c3c133b342826e2df38c97d519c74a918ad84028e27e5b3035c55ad374092528"
+    },
+    {
+      "source": 11,
+      "file": "apps/zcode-cli/packages/core/src/runtime/helpers/media-budget.ts",
+      "anchor": "export function projectMessagesForModelMediaPolicy",
+      "line": 51,
+      "claim": "媒体能力与体积预算",
+      "sha256": "465062aada38be56bc366dedfd55049c5e8bb9ffe1f59647e7d0964825aad3d3"
+    },
+    {
+      "source": 12,
+      "file": "apps/zcode-cli/packages/core/src/runtime/helpers/prompt-snapshot.ts",
+      "anchor": "export function promptSnapshotFor",
+      "line": 33,
+      "claim": "前缀快照适用范围与生命周期",
+      "sha256": "d98385a6bad717af6bd4f4cdef9eed4b77dc372fb5341bb7adb267b61b5447c8"
+    },
+    {
+      "source": 13,
+      "file": "apps/zcode-cli/docs/design/v2/memory/README.md",
+      "anchor": "Memory 与 compact 分工固定",
+      "line": 51,
+      "claim": "跨会话记忆与当前会话的边界",
+      "sha256": "74c126e64035051bcbafc00cb8ec188a9139b52e68c34f9d57d75c2a3bf2278f"
+    },
+    {
+      "source": 13,
+      "file": "apps/zcode-cli/packages/core/src/memory/project-memory-retrieval-branch.ts",
+      "anchor": "const PROJECT_MEMORY_SEMANTIC_RECALL_ENABLED = false",
+      "line": 4,
+      "claim": "当前索引检索分支",
+      "sha256": "8ecb853419314902b8d5745289f3e51bfe595bfe5e67083a520586d88df95f62"
+    },
+    {
+      "source": 13,
+      "file": "apps/zcode-cli/packages/core/src/context/sections/request-user-context.ts",
+      "anchor": "export function buildRequestUserContextSection",
+      "line": 23,
+      "claim": "指令与记忆索引的组合",
+      "sha256": "7cd887e7af98b0692ed1401b8a9ab19a35ecc8a6c7a38b8115ae1a4213b961b8"
+    },
+    {
+      "source": 14,
+      "file": "apps/zcode-cli/packages/core/src/subagent/context-builder.ts",
+      "anchor": "export class SubagentContextBuilder",
+      "line": 30,
+      "claim": "独立子代理上下文",
+      "sha256": "197b29621ed9f363215f8b20f4cf9031067aabb6ed02d290a0f232f82d40a2f3"
+    },
+    {
+      "source": 14,
+      "file": "apps/zcode-cli/packages/core/src/subagent/runner.ts",
+      "anchor": "parentToolCallId",
+      "line": 205,
+      "claim": "子代理结果和父工具调用的关联",
+      "sha256": "497647a237eff5b2c81255881debb144ad4483cde2f58495962344bc9ad22856"
+    },
+    {
+      "source": 15,
+      "file": "apps/zcode-cli/docs/design/v2/model/context-composition.md",
+      "anchor": "只给类别、条目名和大小",
+      "line": 10,
+      "claim": "组成接口的只读信息边界",
+      "sha256": "e4dd9af78d8e55614ee14275086b9db104213daca27185aaefe6e2891590438e"
+    },
+    {
+      "source": 15,
+      "file": "apps/zcode-cli/packages/core/src/runtime/context-composition/classifier.ts",
+      "anchor": "export function classifyContextComposition",
+      "line": 105,
+      "claim": "当前组成分类实现",
+      "sha256": "e0440d15bc503e94672e295ad5e0837a5c1a82648407ab5894e880d3d02e8e60"
+    }
+  ]
+}

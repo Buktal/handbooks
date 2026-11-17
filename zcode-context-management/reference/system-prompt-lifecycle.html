@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>系统提示词与公告 · ZCode 上下文管理</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/theme.js"></script><script src="../assets/course.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../index.html">ZCode / 上下文管理</a><a class="back" href="context-map.html">架构速查</a><button id="theme-toggle" class="icon-button" type="button" aria-label="切换明暗主题"></button></header>
+<main class="standalone">
+  <p class="crumbs"><a href="../index.html#updates">手册</a> / 系统提示词与公告 · 支持离线与打印</p>
+  <h1>哪些规则在开头，<br>哪些信息随会话追加？</h1>
+  <p class="summary-line">基础 system prompt 规定怎么工作；公告补充规则、事实与事件；对话历史保存正在做的事。</p>
+  <div class="callout">
+    <p><strong>对照 16 项分析顺序，本页主要展开：</strong></p>
+    <p class="topic-tags"><a class="topic-tag topic-tag--assembly" href="#order">③ 基础提示组装</a><a class="topic-tag topic-tag--announcements" href="#announcements">④ 动态上下文公告</a></p>
+    <p>下文的 ③、④ 等编号都对应那 16 项；本页小节“一、二、三”只表示阅读顺序。涉及快照、压缩、恢复和最终请求的内容另标为“相关环节”。</p>
+  </div>
+  <p>以下以当前版本的<strong>默认主会话</strong>为范围：没有自定义 system prompt、具有会话存储。子代理和工作流代理有自己的模板。先按信息用途理解，再看它在请求中使用什么消息角色。</p>
+  <nav class="actions" aria-label="本页目录"><a class="button" href="#order">③ 组成顺序</a><a class="button" href="#updates">③＋④ 更新时间</a><a class="button" href="#announcements">④ 公告内容</a><a class="button" href="#session">③＋④ 一个会话</a><a class="button" href="#whole-request">⑦ 完整输入</a></nav>
+  <section class="chapter" id="order">
+    <h2>一、system prompt 的组成顺序</h2>
+    <p class="topic-tags"><span class="topic-tag topic-tag--assembly">③ 基础提示组装</span></p>
+    <p class="source-note">下表所有元素都属于③：它们组成开头的 system prompt，包括名称里带“动态”的行为正文。</p>
+    <p>默认内部三块：<strong>产品前缀 → 稳定行为正文 → 动态行为正文</strong>。兼容协议可能合并开头相邻的 system 消息，内容次序不变。</p>
+    <div class="table-wrap"><table><thead><tr><th>块 / 顺序</th><th>元素</th><th>作用</th></tr></thead><tbody>
+      <tr><td>A · 1</td><td>CLI / 产品前缀</td><td>声明产品身份：You are ZCode, an interactive agent。</td></tr>
+      <tr><td>B · 2</td><td>Agent 协作定位</td><td>与用户合作达成目标、运用判断力；启用输出风格时使用相应的身份开场句。</td></tr>
+      <tr><td>B · 3</td><td>安全边界</td><td>规定授权安全研究与恶意安全请求的处理边界。</td></tr>
+      <tr><td>B · 4</td><td>Harness 工作规约</td><td>回复呈现、权限拒绝、动态提醒和 Hook、工具选择、独立调用并行、文件引用等约定。</td></tr>
+      <tr><td>C · 5</td><td>代码风格句</td><td>命名、注释密度和写法匹配周围代码。</td></tr>
+      <tr><td>C · 6</td><td>人称代词规则</td><td>未明确代词时用中性代词，不根据姓名推断。</td></tr>
+      <tr><td>C · 7</td><td>行动谨慎与如实报告</td><td>难撤回或对外操作、删除覆盖前检查，以及真实报告验证结果。</td></tr>
+      <tr><td>C · 8，可选</td><td>Session-specific guidance</td><td>当前主要指导通过 Skill 使用用户指定的已列出技能；需要 Skill 工具和可用技能。</td></tr>
+      <tr><td>C · 9，可选</td><td>Memory 使用规约</td><td>记忆目录、文件格式、该记什么、如何索引与核实。这里是使用说明，实际索引另走公告。</td></tr>
+      <tr><td>C · 10</td><td>Context management</td><td>长会话摘要与接续规则；信息足够时行动，避免重复推导。</td></tr>
+      <tr><td>C · 11</td><td>固定 total_tokens 行</td><td>当前固定写 15,000,000 tokens left；倒数另通过提醒表达。它不是模型单次上下文窗口大小。</td></tr>
+    </tbody></table></div>
+    <div class="callout note"><p><strong>“动态行为正文”不等于每轮改写。</strong>这是组装与缓存分类。普通主会话的三个 system 块都可能被快照固定。环境、当前模型、日期、Git、项目指令、技能目录和输出风格全文不在这些默认 system 块里。</p></div>
+    <p>自定义 system prompt 分支通常保留产品前缀，用自定义正文替换默认行为正文，并跳过默认动态 system 段；环境、模型等公告仍有自己的路径。它与默认模板是不同配置分支。</p>
+    <p class="source-note">依据：系统提示契约、ContextBuilder、身份段与动态段实现，见<a href="#sources">本页来源</a>。</p>
+  </section>
+  <section class="chapter" id="updates">
+    <h2>二、这些元素什么时候更新？</h2>
+    <p class="topic-tags"><span class="topic-tag topic-tag--assembly">③ 基础提示组装</span><span class="topic-tag topic-tag--announcements">④ 动态上下文公告</span><span class="topic-tag">相关⑮ 提示快照与缓存</span></p>
+    <p>对上表 11 项，先记共同规则：<strong>第一次符合条件的主循环请求记录 system 快照；后续请求模型相同时，优先发送快照。</strong>重建函数运行过，不代表最终发送的 system 文字变了。</p>
+    <div class="table-wrap"><table><thead><tr><th>会话事件</th><th><span class="topic-tag topic-tag--assembly">③ 基础提示组装</span><br>开头的 system prompt</th><th><span class="topic-tag topic-tag--announcements">④ 动态上下文公告</span><br>公告与相关历史（⑤）</th></tr></thead><tbody>
+      <tr><td>新会话首次请求</td><td>按当前模板、配置和能力组装并记录快照。</td><td>发送首次所需公告和用户任务。</td></tr>
+      <tr><td>后续对话、工具循环</td><td>相同模型适用快照时复用。</td><td>追加输入、回复、工具结果及符合条件的公告。</td></tr>
+      <tr><td>换目录、跨日、换输出风格</td><td>这些事实变化不清除适用快照；风格对应的身份开场句也可能暂时保持旧快照。</td><td>各自检查时机通过环境、日期、风格正文或重置公告表达变化。</td></tr>
+      <tr><td>关闭后恢复同一会话</td><td>模型匹配且快照有效时继续用存储的 system；即使程序模板升级也可能保持旧文字。</td><td>恢复已有公告；读取当前来源，按各类规则处理差异。</td></tr>
+      <tr><td>完整压缩成功</td><td>清除快照，按当前配置重建，后续合适的主循环请求重新记录。</td><td>摘要与保留段接续；必要公告补回，指令与索引有重读路径。</td></tr>
+      <tr><td>会话选定模型改变</td><td>旧快照不匹配新模型；下一次符合条件的请求重新组装并记录。</td><td>相关输入收集时比较当前执行模型等公告。</td></tr>
+      <tr><td>仅 microcompact / 回滚 rewind</td><td>不因这些操作清除快照。</td><td>按剩余历史与相应规则继续。</td></tr>
+    </tbody></table></div>
+    <p>临时执行模型、模型回退等路径有独立条件，不能一概当成“切换会话模型”；无会话存储时也没有上述持久快照保证。</p>
+    <div class="callout"><p><strong>“没有更新”不等于“不再发送”。</strong>system 前缀和保留下来的公告仍参与后续请求。“公告一次”通常指只新增一条，不是模型从此永久记住、以后不必再带。</p></div>
+  </section>
+  <section class="chapter" id="announcements">
+    <h2>三、什么内容通过公告追加？</h2>
+    <p class="topic-tags"><span class="topic-tag topic-tag--announcements">④ 动态上下文公告</span></p>
+    <p class="source-note">下表按“如何送进上下文”归类：这些信息通过④的公告路径注入；信息本身还可能来自项目指令、环境或记忆等来源。</p>
+    <p>Announcements / reminders 既包括状态变化，也包括首次提供的完整背景、规则和运行事件，并非全部都是“别忘了……”式提醒。</p>
+    <div class="table-wrap"><table><thead><tr><th>类别 / 来源</th><th>给模型什么</th><th>主要读取、追加时机</th></tr></thead><tbody>
+      <tr><td>指令与记忆索引<br><code>context_prefix</code></td><td>已发现的个人、项目指令正文，及启用时的 Memory 索引；文件在前，索引在后。</td><td>运行时启动（含冷恢复）和完整压缩时读取；每次请求前比较持有版本与历史，无完整公告则发全文，有差异则追加变化或删除说明。普通请求和 cd 不因此重读磁盘。</td></tr>
+      <tr><td>环境<br><code>environment</code></td><td>工作目录、是否 Git 仓库、平台、Shell、系统版本、额外目录；适用时包括 Desktop 使用方式与可视化目录。</td><td>输入附件收集时比较，首次完整宣告，后续有变化才追加。换目录会探测环境；冷恢复有一次仓库属性复核；未变目录不是每次都完整探测。</td></tr>
+      <tr><td>执行模型<br><code>model</code></td><td>当前执行 Model 的 providerId/modelId。</td><td>相关输入收集时与最近公告比较，首次或不同时追加。</td></tr>
+      <tr><td>输出风格<br><code>output_style_instructions</code> / <code>output_style</code></td><td>前者给完整风格规则或恢复默认说明；后者简短提醒当前风格启用。</td><td>完整规则首次及变化时追加，清除时发一次重置；启用风格时，短提醒在每次输入附件收集时追加。</td></tr>
+      <tr><td>日期<br><code>date</code></td><td>首次日期或日期改变说明。</td><td>每次模型请求前用运行时时钟检查；首次或跨日追加，压缩后依剩余历史补齐。</td></tr>
+      <tr><td>Git 快照<br><code>session_context</code></td><td>分支、状态等会话背景。</td><td>当前历史窗口首次请求决定；已有公告则沿用，换目录不重读。压缩后按保留段决定是否重建；冷恢复继续已有窗口。不是实时状态。</td></tr>
+      <tr><td>技能目录<br><code>skills_listing</code></td><td>技能名称、描述等目录信息，不是每个技能的全文。</td><td>运行时启动发现；历史无目录且当前非空时公告。运行中不重新发现；冷恢复或回滚加载历史时按当前目录刷新旧条目，这是通常追加策略的例外。</td></tr>
+      <tr><td>能力目录变化</td><td>延迟工具目录变化、可用代理信息。</td><td>相关输入附件收集时按能力与目录状态追加；真正工具 schema 仍走 tools 字段。</td></tr>
+      <tr><td>工作模式与节奏</td><td>计划模式与退出、待办、长时间无可见沟通提醒、total_tokens 剩余额度。</td><td>模式、历史计数或预算规则满足时追加，并非每种提醒每次请求都产生。</td></tr>
+      <tr><td>事件与补充材料</td><td>Hook 背景、输入附件读取说明、工具截断/警告、目标变化、恢复/分叉/回滚边界、启用时的 Memory 更新等。</td><td>相应输入、工具或生命周期事件产生；不全归同一个收集器，也不表示所有可选功能默认启用。</td></tr>
+    </tbody></table></div>
+    <h3>检查公告的三个节拍</h3>
+    <ol>
+      <li><strong>输入附件收集：</strong>通常在新任务首个请求、完成一批工具后、纯文本回复后收到新引导时进行；比较环境、模型、风格等。重试同一输入不一定再收集。</li>
+      <li><strong>每次请求前：</strong>容量清理/压缩之后，依次检查<strong>指令 → Git 会话背景 → 日期</strong>。检查执行不等于一定新增文字。</li>
+      <li><strong>事件发生时：</strong>工具 Hook、截断、恢复、目标变化等走自己的事件路径。</li>
+    </ol>
+    <h3>公告在请求里一定叫 system 吗？</h3>
+    <p class="topic-tags"><span class="topic-tag topic-tag--announcements">④ 公告的送达形式</span><span class="topic-tag">相关⑦ 最终模型请求</span></p>
+    <p>不一定。支持对话中系统更新（MCS）时，多数合适公告可投影为中途的 system 消息；否则通常用 user 侧的 <code>&lt;system-reminder&gt;</code> 块。<strong>指令文件与 Memory 索引、Git 会话背景始终留在 user 侧</strong>；页面状态等也有自己的边界。某些协议还会把紧接工具结果的 user 侧提醒合进该工具结果。</p>
+    <p>区分<strong>谁生成信息、信息性质、协议 role</strong>。user role 不保证文字由用户手打；提醒标签也不能把任意背景提升成同等优先级的系统规则。</p>
+  </section>
+  <section class="chapter" id="session">
+    <h2>四、沿一个会话看变化</h2>
+    <p class="topic-tags"><span class="topic-tag topic-tag--assembly">③ 基础提示组装</span><span class="topic-tag topic-tag--announcements">④ 动态上下文公告</span><span class="topic-tag">相关⑤⑥⑩⑫⑮</span></p>
+    <p>假设在项目 A 排查问题，启用了记忆和技能，保持同一个会话模型。下面是概念示例，实际公告位置仍经过协议投影。</p>
+    <ol>
+      <li><strong>首个任务：</strong><span class="topic-tag topic-tag--assembly">③</span>组装三块 system；<span class="topic-tag topic-tag--announcements">④</span>使用已加载的指令、技能目录和索引，加入环境、模型、Git、日期等首次公告；配上任务与本次工具定义发送（⑤⑥⑦），保存 system 快照（⑮）。</li>
+      <li><strong>读取文件：</strong>assistant 工具调用和工具返回进入历史，下次请求带上结果（⑤⑪）；<span class="topic-tag topic-tag--assembly">③</span>system 继续复用；<span class="topic-tag topic-tag--announcements">④</span>工具后收集点补需要的提醒。</li>
+      <li><strong>目录切到 B：</strong><span class="topic-tag topic-tag--announcements">④</span>相关收集点追加环境变化；<span class="topic-tag topic-tag--assembly">③</span>system 不因此变化。指令、技能和 Git 快照也不会仅因 cd 全量重读。</li>
+      <li><strong>磁盘修改 AGENTS.md：</strong><span class="topic-tag topic-tag--announcements">④</span>自动指令公告使用的持有版本暂不变；专门通过工具读它时，正文可先作为工具结果进入历史（⑤⑪），这是另一条路径。</li>
+      <li><strong>跨过午夜：</strong><span class="topic-tag topic-tag--announcements">④</span>下次请求前追加日期变化；<span class="topic-tag topic-tag--assembly">③</span>system 不变。</li>
+      <li><strong>完整压缩成功（⑩）：</strong>摘要、保留段接续；<span class="topic-tag topic-tag--assembly">③</span>清除旧快照后重建前缀（⑮）；<span class="topic-tag topic-tag--announcements">④</span>采用重读的指令与索引，依保留情况发完整指令或后续增量，补齐必要公告。</li>
+      <li><strong>关闭后重开（⑫）：</strong><span class="topic-tag topic-tag--assembly">③</span>恢复匹配的 system 快照（⑮）；<span class="topic-tag topic-tag--announcements">④</span>结合恢复的历史与新运行时读取的来源，刷新技能目录、追加指令或环境差异。</li>
+    </ol>
+    <div class="callout tip"><p>system 像工作规约；公告像补充通知；历史像工作记录；tools 像可用操作说明；工具结果像实际查到的材料。</p></div>
+  </section>
+  <section class="chapter" id="whole-request">
+    <h2>五、完整输入不止这两部分</h2>
+    <p class="topic-tags"><span class="topic-tag">相关⑦ 最终模型请求</span></p>
+    <p>把 Harness 的规则与状态注入概括成<strong>基础 system prompt + 上下文公告</strong>有助于理解；整个模型输入还需要算上工具和任务材料。</p>
+    <div class="table-wrap"><table><thead><tr><th>对应环节</th><th>组成</th><th>作用</th></tr></thead><tbody>
+      <tr><td><span class="topic-tag topic-tag--assembly">③ 基础提示组装</span></td><td>基础 system prompt</td><td>开头的身份与行为规约。</td></tr>
+      <tr><td><span class="topic-tag topic-tag--announcements">④ 动态上下文公告</span></td><td>公告 / reminders</td><td>Harness 注入的规则、事实与事件，通常成为历史的一部分。</td></tr>
+      <tr><td>⑤ 当前会话历史</td><td>用户输入</td><td>任务、追问、引导，可附文件、图片等媒体。</td></tr>
+      <tr><td>⑤ 当前会话历史</td><td>assistant 历史</td><td>回复与工具调用；按协议可能保留推理内容，不限于界面回答文字。</td></tr>
+      <tr><td>⑤ 历史、⑪ 工具循环</td><td>工具结果</td><td>实际文件、搜索结果、命令输出或外部材料，是工具返回的数据。</td></tr>
+      <tr><td>⑩ 压缩后的连续性</td><td>压缩接续材料</td><td>摘要、选中原文和恢复线索替代部分旧过程，由具体消息形式承载。</td></tr>
+      <tr><td>⑥ 工具暴露</td><td>本次工具定义 tools</td><td>工具名称、说明、参数 schema，独立准备，不复制到默认 system prompt。</td></tr>
+    </tbody></table></div>
+    <p><strong>这些是内容类别，不是七个互不相交的 API 顶层字段。</strong>公告、用户、assistant、工具结果和摘要可由 messages 承载；模型选择、输出上限等参数以及内部来源元数据另作区分。</p>
+    <details><summary>停一下：换目录后，会立刻得到新目录的全部规则、技能和 Git 实况吗？</summary><p>不会。环境更新、指令重读、技能发现和 Git 快照各有生命周期。“目录已更新”不能推出“所有来源都重读了”。</p></details>
+    <p>有哪个元素仍然抽象，可以继续让我只拿它讲一个小例子；你不需要阅读源码。</p>
+  </section>
+  <section class="chapter" id="sources">
+    <h2>核实依据，可跳过</h2>
+    <p>核实于 2026-11-17；本地基线 fec975905a2abd4c07e35c40d51fa097a2258ec9。解释正常主线和所列边界，不声称穷尽所有异常恢复分支。</p>
+    <ul class="sources">
+      <li><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/docs/design/v2/loop/system-prompt-contract.md">系统提示契约</a>；<a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/context/builder.ts">组装顺序与分流</a>；<a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/context/dynamic-sections.ts">动态行为正文</a>。</li>
+      <li><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/docs/design/v2/loop/prompt-snapshot.md">快照契约</a>；<a href="../index.html#s12">快照实现</a>。</li>
+      <li><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/docs/design/v2/loop/meta-user-context.md">动态上下文、收集与投影契约</a>；<a href="../index.html#s3">公告实现</a>；<a href="../index.html#s4">循环实现</a>。</li>
+      <li><a href="https://github.com/zai-org/ZCode/blob/fec975905a2abd4c07e35c40d51fa097a2258ec9/apps/zcode-cli/packages/core/src/system-reminder/source.ts">提醒来源与 MCS 例外</a>；<a href="../index.html#s1">初始化与压缩重读</a>；<a href="../index.html#s5">请求投影和工具字段</a>。</li>
+    </ul>
+  </section>
+  <footer class="footer">ZCode 上下文管理 · 系统提示词与公告。<a href="../index.html#architecture">回到架构图</a>。</footer>
+</main>
+</body>
+</html>
